@@ -1,7 +1,9 @@
 package com.sade.radyo;
 
 import android.app.PendingIntent;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -38,11 +40,22 @@ public class PlaybackService extends MediaSessionService {
     private MediaSession session;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int retryCount = 0;
+    private SharedPreferences settings;
+    private final Runnable sleepTask = this::onSleepTimer;
+    private final SharedPreferences.OnSharedPreferenceChangeListener settingsListener = (p, key) -> {
+        if (session == null) return;
+        if ("noisy".equals(key)) {
+            ((ExoPlayer) session.getPlayer()).setHandleAudioBecomingNoisy(p.getBoolean("noisy", true));
+        } else if ("sleep_end".equals(key)) {
+            scheduleSleep();
+        }
+    };
 
     @OptIn(markerClass = UnstableApi.class)
     @Override
     public void onCreate() {
         super.onCreate();
+        settings = getSharedPreferences("settings", Context.MODE_PRIVATE);
 
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
                 .setUserAgent("SadeRadyo/1.0")
@@ -59,7 +72,7 @@ public class PlaybackService extends MediaSessionService {
         ExoPlayer player = new ExoPlayer.Builder(this)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(dataSource))
                 .setAudioAttributes(attrs, true)          // telefon gelince sesi keser
-                .setHandleAudioBecomingNoisy(true)        // kulaklik cikinca durur
+                .setHandleAudioBecomingNoisy(settings.getBoolean("noisy", true))
                 .setWakeMode(C.WAKE_MODE_NETWORK)         // ekran kapaliyken CPU + WiFi uyanik
                 .build();
 
@@ -67,7 +80,8 @@ public class PlaybackService extends MediaSessionService {
         player.addListener(new Player.Listener() {
             @Override
             public void onPlayerError(@NonNull PlaybackException error) {
-                if (retryCount < MAX_RETRY && player.getMediaItemCount() > 0) {
+                if (settings.getBoolean("reconnect", true)
+                        && retryCount < MAX_RETRY && player.getMediaItemCount() > 0) {
                     retryCount++;
                     handler.postDelayed(() -> {
                         if (session != null) {
@@ -112,6 +126,25 @@ public class PlaybackService extends MediaSessionService {
                     }
                 })
                 .build();
+
+        player.setVolume(settings.getFloat("volume", 1f));
+        settings.registerOnSharedPreferenceChangeListener(settingsListener);
+        scheduleSleep();
+    }
+
+    /** Uyku zamanlayicisi: ekran kapaliyken de serviste calisir. */
+    private void scheduleSleep() {
+        handler.removeCallbacks(sleepTask);
+        long end = settings.getLong("sleep_end", 0);
+        if (end <= 0) return;
+        long delay = end - System.currentTimeMillis();
+        if (delay <= 0) onSleepTimer();
+        else handler.postDelayed(sleepTask, delay);
+    }
+
+    private void onSleepTimer() {
+        if (session != null) session.getPlayer().stop();
+        settings.edit().putLong("sleep_end", 0).putInt("sleep_min", 0).apply();
     }
 
     @Override
@@ -131,6 +164,7 @@ public class PlaybackService extends MediaSessionService {
     @Override
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        if (settings != null) settings.unregisterOnSharedPreferenceChangeListener(settingsListener);
         if (session != null) {
             session.getPlayer().release();
             session.release();

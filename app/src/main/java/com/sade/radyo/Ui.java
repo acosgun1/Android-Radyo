@@ -1,0 +1,53 @@
+package com.sade.radyo;
+
+import android.content.Context;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+
+/** Tasarimdaki dinamik arka planlar. */
+final class Ui {
+    private Ui() { }
+
+    static int dp(Context c, float v) {
+        return Math.round(v * c.getResources().getDisplayMetrics().density);
+    }
+
+    static GradientDrawable box(Context c, int fill, float radius, float stroke, int strokeColor) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(fill);
+        g.setCornerRadius(dp(c, radius));
+        if (stroke > 0) g.setStroke(dp(c, stroke), strokeColor);
+        return g;
+    }
+
+    /** CSS linear-gradient(90deg, from, to) */
+    static GradientDrawable hGradient(Context c, int from, int to, float radius, float stroke, int strokeColor) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{from, to});
+        g.setCornerRadius(dp(c, radius));
+        if (stroke > 0) g.setStroke(dp(c, stroke), strokeColor);
+        return g;
+    }
+
+    /** Sol kenari 4dp renkli kart (favoriler). */
+    static Drawable leftBorderCard(Context c, int leftColor, Drawable inner, float radius) {
+        GradientDrawable left = box(c, leftColor, radius, 0, 0);
+        GradientDrawable hole = box(c, 0xFF121212, radius, 0, 0);
+        LayerDrawable ld = new LayerDrawable(new Drawable[]{left, hole, inner});
+        int l = dp(c, 4);
+        ld.setLayerInset(1, l, 0, 0, 0);
+        ld.setLayerInset(2, l, 0, 0, 0);
+        return ld;
+    }
+
+    static GradientDrawable innerCard(Context c, int from, int to, int border) {
+        float r = dp(c, 11), rl = dp(c, 8);
+        GradientDrawable g = from == to
+                ? new GradientDrawable()
+                : new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{from, to});
+        if (from == to) g.setColor(from);
+        g.setCornerRadii(new float[]{rl, r, r, r, r, r, rl, r});
+        g.setStroke(dp(c, 1), border);
+        return g;
+    }
+}

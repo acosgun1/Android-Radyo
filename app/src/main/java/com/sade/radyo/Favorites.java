@@ -43,6 +43,11 @@ public class Favorites {
         return added;
     }
 
+    public void clear() {
+        map.clear();
+        save();
+    }
+
     public List<Station> all() {
         return new ArrayList<>(map.values());
     }

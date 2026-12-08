@@ -1,5 +1,7 @@
 package com.sade.radyo;
 
+import android.content.Context;
+import android.graphics.Typeface;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -7,8 +9,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-
-import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +36,12 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
         notifyDataSetChanged();
     }
 
+    public List<Station> getItems() {
+        return new ArrayList<>(items);
+    }
+
     public void setCurrentId(String id) {
+        if (id == null ? currentId == null : id.equals(currentId)) return;
         currentId = id;
         notifyDataSetChanged();
     }
@@ -44,19 +49,33 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_station, parent, false);
-        return new Holder(v);
+        return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_station, parent, false));
     }
 
     @Override
     public void onBindViewHolder(@NonNull Holder h, int position) {
         Station s = items.get(position);
-        boolean active = s.id.equals(currentId);
-        h.name.setText(active ? "♪  " + s.name : s.name);
-        h.info.setText(s.info.isEmpty() ? "Canlı yayın" : s.info);
-        h.star.setText(favorites.contains(s) ? "★" : "☆");
-        h.row.setBackgroundResource(active ? R.drawable.row_bg_active : R.drawable.row_bg);
-        h.row.setOnClickListener(v -> listener.onStationClick(s));
+        Context c = h.itemView.getContext();
+        boolean playing = s.id.equals(currentId);
+        boolean fav = favorites.contains(s);
+
+        h.card.setBackground(playing
+                ? Ui.hGradient(c, 0x2EFF5722, 0xFF1E1E1E, 12, 1, 0xFFFF5722)
+                : Ui.box(c, 0xFF1E1E1E, 12, 1, 0xFF2A2A2A));
+        h.icon.setBackground(Ui.box(c, playing ? 0x38FF5722 : 0xFF262626, 10, 0, 0));
+        h.icon.setText(playing ? "📊" : s.icon());
+
+        h.name.setText(s.name);
+        h.name.setTextColor(playing ? 0xFFFF8A65 : 0xFFF5F5F5);
+        h.name.setTypeface(playing ? Typeface.DEFAULT_BOLD : Typeface.create("sans-serif-medium", Typeface.NORMAL));
+
+        h.tag.setText(playing ? "● Canlı • " + s.tagText() : s.tagText());
+        h.tag.setTextColor(playing ? 0xFF00E676 : 0xFF9E9E9E);
+
+        h.star.setText(fav ? "★" : "☆");
+        h.star.setTextColor(fav ? 0xFFFFC107 : 0xFF666666);
+
+        h.card.setOnClickListener(v -> listener.onStationClick(s));
         h.star.setOnClickListener(v -> listener.onFavoriteClick(s));
     }
 
@@ -66,16 +85,15 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
     }
 
     static class Holder extends RecyclerView.ViewHolder {
-        final View row;
-        final TextView name;
-        final TextView info;
-        final MaterialButton star;
+        final View card;
+        final TextView icon, name, tag, star;
 
         Holder(View v) {
             super(v);
-            row = v.findViewById(R.id.row);
+            card = v.findViewById(R.id.card);
+            icon = v.findViewById(R.id.icon);
             name = v.findViewById(R.id.name);
-            info = v.findViewById(R.id.info);
+            tag = v.findViewById(R.id.tag);
             star = v.findViewById(R.id.star);
         }
     }

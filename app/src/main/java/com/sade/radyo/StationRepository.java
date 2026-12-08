@@ -41,7 +41,7 @@ public class StationRepository {
     public List<Station> loadCached() {
         List<Station> list = new ArrayList<>();
         try {
-            JSONArray arr = new JSONArray(prefs.getString("list", "[]"));
+            JSONArray arr = new JSONArray(prefs.getString("list2", "[]"));
             for (int i = 0; i < arr.length(); i++) list.add(Station.fromJson(arr.getJSONObject(i)));
         } catch (Exception ignored) { }
         return list;
@@ -96,19 +96,8 @@ public class StationRepository {
             String key = name.toLowerCase(new Locale("tr")).replaceAll("\\s+", " ");
             if (!seen.add(key)) continue; // ayni isimli kopyalari ele
 
-            StringBuilder info = new StringBuilder();
-            String state = o.optString("state").trim();
-            if (!state.isEmpty()) info.append(state);
-            String tags = o.optString("tags").trim();
-            if (!tags.isEmpty()) {
-                String[] t = tags.split(",");
-                for (int k = 0; k < Math.min(2, t.length); k++) {
-                    if (t[k].trim().isEmpty()) continue;
-                    if (info.length() > 0) info.append(" · ");
-                    info.append(t[k].trim());
-                }
-            }
-            list.add(new Station(o.optString("stationuuid", url), name, url, info.toString()));
+            list.add(new Station(o.optString("stationuuid", url), name, url,
+                    o.optString("tags").trim(), o.optString("codec").trim(), o.optInt("bitrate")));
         }
         return list;
     }
@@ -117,7 +106,7 @@ public class StationRepository {
         try {
             JSONArray arr = new JSONArray();
             for (Station s : list) arr.put(s.toJson());
-            prefs.edit().putString("list", arr.toString()).apply();
+            prefs.edit().putString("list2", arr.toString()).apply();
         } catch (Exception ignored) { }
     }
 }

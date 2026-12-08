@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout style="@style/TopBar">
+        <TextView style="@style/TopTitle" android:text="⭐ Favorilerim" />
+        <TextView
+            android:id="@+id/favCount"
+            style="@style/Badge"
+            android:background="@drawable/bg_badge_purple"
+            android:text="0 Kayıtlı"
+            android:textColor="#BB86FC"
+            android:textStyle="bold" />
+    </LinearLayout>
+    <View style="@style/Divider" />
+
+    <ScrollView
+        android:id="@+id/favScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="12dp">
+            <LinearLayout
+                android:id="@+id/favRows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_info"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.25"
+                android:padding="12dp"
+                android:text="💡 Favori kanallarınız cihaz hafızasında saklanır ve dokunduğunuzda doğrudan Oynatılıyor ekranında açılır."
+                android:textColor="#888888"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/favEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⭐"
+            android:textSize="40sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="Henüz favori kanalınız yok"
+            android:textColor="#CCCCCC"
+            android:textSize="14sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="Kanallar listesindeki yıldız (☆) simgesine basarak hızlı erişim listenizi oluşturabilirsiniz."
+            android:textColor="#888888"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

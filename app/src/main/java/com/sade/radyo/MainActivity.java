@@ -2,9 +2,12 @@ package com.sade.radyo;
 
 import android.Manifest;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,27 +17,32 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.content.ContextCompat;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
-import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.session.MediaController;
 import androidx.media3.session.SessionToken;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.button.MaterialButton;
 import com.google.common.util.concurrent.ListenableFuture;
+
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,21 +54,49 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
 
     private static final Locale TR = new Locale("tr");
 
+    private static final int SCR_CHANNELS = 0, SCR_FAVS = 1, SCR_PLAYER = 2, SCR_SETTINGS = 3;
+    private static final String[] NAV_ICONS = {"📻", "⭐", "▶️", "⚙️"};
+    private static final String[] NAV_LABELS = {"Kanallar", "Favoriler", "Oynatılıyor", "Ayarlar"};
+    private static final int[] NAV_COLORS = {0xFFFF5722, 0xFFBB86FC, 0xFF00E676, 0xFFFF7043};
+    private static final String[] CATS = {"Tümü", "Pop", "Rock", "Türkü", "Slow"};
+    private static final String[] CAT_LABELS = {"Tümü", "Pop", "Rock", "Türkü", "Slow & Caz"};
+
     private StationRepository repo;
     private Favorites favorites;
+    private SharedPreferences settings;
     private StationAdapter adapter;
     private List<Station> allStations = new ArrayList<>();
-    private boolean showingFavorites = false;
+    private String activeCat = "Tümü";
+    private int screen = SCR_CHANNELS;
 
-    private MaterialButton tabAll, tabFav, playButton;
+    private final View[] screens = new View[4];
+    private final TextView[] navIcons = new TextView[4];
+    private final TextView[] navLabels = new TextView[4];
+    private final TextView[] chips = new TextView[CATS.length];
+    private TextView[] sleepPills;
+    private static final int[] SLEEP_MINUTES = {0, 15, 30, 60};
+
+    // Kanallar
     private EditText search;
-    private TextView emptyText, nowName, nowStatus;
+    private TextView countBadge, emptyText;
     private ProgressBar progress;
     private RecyclerView list;
+    // Favoriler
+    private LinearLayout favRows;
+    private View favScroll, favEmpty;
+    private TextView favCount;
+    // Oynatiliyor
+    private TextView liveStatus, disc, stName, stGenre, stTrack, stCodec, playBtn, favBtn;
+    private View discGlow;
+    private SeekBar volSlider;
 
     private ListenableFuture<MediaController> controllerFuture;
     private MediaController controller;
+    private Station current;
     private Station pendingStation;
+    private List<Station> playContext = new ArrayList<>();
+    private boolean autoplayChecked = false;
+    private String favRenderedId;
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -68,13 +104,13 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private final Player.Listener playerListener = new Player.Listener() {
         @Override
         public void onEvents(@NonNull Player player, @NonNull Player.Events events) {
-            updatePlayerUi();
+            syncCurrent();
+            renderPlayingState();
         }
+    };
 
-        @Override
-        public void onPlayerError(@NonNull PlaybackException error) {
-            nowStatus.setText("Yayına bağlanılamadı, tekrar deneniyor…");
-        }
+    private final SharedPreferences.OnSharedPreferenceChangeListener settingsListener = (p, key) -> {
+        if ("sleep_min".equals(key) || "sleep_end".equals(key)) renderSleep();
     };
 
     @Override
@@ -84,30 +120,26 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
 
         repo = new StationRepository(this);
         favorites = new Favorites(this);
+        settings = getSharedPreferences("settings", Context.MODE_PRIVATE);
+        current = loadLastStation();
 
-        tabAll = findViewById(R.id.tabAll);
-        tabFav = findViewById(R.id.tabFav);
-        playButton = findViewById(R.id.playButton);
-        search = findViewById(R.id.search);
-        emptyText = findViewById(R.id.emptyText);
-        nowName = findViewById(R.id.nowName);
-        nowStatus = findViewById(R.id.nowStatus);
-        progress = findViewById(R.id.progress);
-        list = findViewById(R.id.list);
+        screens[SCR_CHANNELS] = findViewById(R.id.screenChannels);
+        screens[SCR_FAVS] = findViewById(R.id.screenFavorites);
+        screens[SCR_PLAYER] = findViewById(R.id.screenPlayer);
+        screens[SCR_SETTINGS] = findViewById(R.id.screenSettings);
 
-        adapter = new StationAdapter(favorites, this);
-        list.setLayoutManager(new LinearLayoutManager(this));
-        list.setAdapter(adapter);
+        buildBottomNav();
+        setupChannels();
+        setupFavorites();
+        setupPlayer();
+        setupSettings();
 
-        tabAll.setOnClickListener(v -> showTab(false));
-        tabFav.setOnClickListener(v -> showTab(true));
-        findViewById(R.id.settingsButton).setOnClickListener(v -> showSettings());
-        playButton.setOnClickListener(v -> togglePlay());
-
-        search.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
-            public void onTextChanged(CharSequence s, int a, int b, int c) { }
-            public void afterTextChanged(Editable e) { refreshList(); }
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (screen != SCR_CHANNELS) show(SCR_CHANNELS);
+                else moveTaskToBack(true); // radyo arka planda calmaya devam eder
+            }
         });
 
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
@@ -116,9 +148,10 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         }
 
         allStations = repo.loadCached();
-        // Favori varsa uygulama favorilerle acilsin
-        showTab(!favorites.all().isEmpty());
+        refreshChannels();
         loadStations(allStations.isEmpty());
+        show(SCR_CHANNELS);
+        settings.registerOnSharedPreferenceChangeListener(settingsListener);
     }
 
     @Override
@@ -129,21 +162,27 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         controllerFuture.addListener(() -> {
             try {
                 controller = controllerFuture.get();
-                controller.addListener(playerListener);
-                if (pendingStation != null) {
-                    play(pendingStation);
-                    pendingStation = null;
-                }
-                updatePlayerUi();
             } catch (Exception e) {
-                nowStatus.setText("Oynatıcı başlatılamadı");
+                return;
             }
+            controller.addListener(playerListener);
+            volSlider.setProgress(Math.round(controller.getVolume() * 100));
+            if (pendingStation != null) {
+                Station s = pendingStation;
+                pendingStation = null;
+                play(s, playContext);
+            } else if (!autoplayChecked && settings.getBoolean("autoplay", false)
+                    && controller.getMediaItemCount() == 0 && current != null) {
+                play(current, playContext);
+            }
+            autoplayChecked = true;
+            syncCurrent();
+            renderPlayingState();
         }, ContextCompat.getMainExecutor(this));
     }
 
     @Override
     protected void onStop() {
-        // Sadece arayuz baglantisi kopar; muzik serviste calmaya devam eder
         if (controller != null) controller.removeListener(playerListener);
         controller = null;
         if (controllerFuture != null) MediaController.releaseFuture(controllerFuture);
@@ -152,81 +191,391 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
 
     @Override
     protected void onDestroy() {
+        settings.unregisterOnSharedPreferenceChangeListener(settingsListener);
         io.shutdownNow();
         super.onDestroy();
     }
 
-    // ---------- Kanal listesi ----------
+    // ================= Alt menu =================
+
+    private void buildBottomNav() {
+        LinearLayout nav = findViewById(R.id.bottomNav);
+        for (int i = 0; i < 4; i++) {
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.VERTICAL);
+            item.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
+            item.setLayoutParams(lp);
+
+            TextView icon = new TextView(this);
+            icon.setText(NAV_ICONS[i]);
+            icon.setTextSize(16);
+            icon.setPadding(Ui.dp(this, 12), Ui.dp(this, 2), Ui.dp(this, 12), Ui.dp(this, 2));
+            item.addView(icon);
+
+            TextView label = new TextView(this);
+            label.setText(NAV_LABELS[i]);
+            label.setTextSize(11);
+            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            llp.topMargin = Ui.dp(this, 3);
+            item.addView(label, llp);
+
+            final int index = i;
+            item.setOnClickListener(v -> show(index));
+            navIcons[i] = icon;
+            navLabels[i] = label;
+            nav.addView(item);
+        }
+    }
+
+    private void show(int index) {
+        screen = index;
+        for (int i = 0; i < 4; i++) {
+            screens[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
+            boolean active = i == index;
+            int color = NAV_COLORS[index];
+            navLabels[i].setTextColor(active ? color : 0xFF888888);
+            navLabels[i].setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            navIcons[i].setBackground(active
+                    ? Ui.box(this, (0x33 << 24) | (color & 0xFFFFFF), 12, 0, 0) : null);
+        }
+        if (index == SCR_FAVS) renderFavorites();
+        if (index == SCR_PLAYER) renderPlayer();
+        if (index == SCR_SETTINGS) renderSleep();
+        if (index != SCR_CHANNELS) hideKeyboard();
+    }
+
+    private void hideKeyboard() {
+        android.view.inputmethod.InputMethodManager imm =
+                (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null) imm.hideSoftInputFromWindow(search.getWindowToken(), 0);
+        search.clearFocus();
+    }
+
+    // ================= Kanallar =================
+
+    private void setupChannels() {
+        search = findViewById(R.id.search);
+        countBadge = findViewById(R.id.countBadge);
+        emptyText = findViewById(R.id.emptyText);
+        progress = findViewById(R.id.progress);
+        list = findViewById(R.id.list);
+
+        adapter = new StationAdapter(favorites, this);
+        list.setLayoutManager(new LinearLayoutManager(this));
+        list.setAdapter(adapter);
+        list.setItemAnimator(null);
+
+        search.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            public void afterTextChanged(Editable e) { refreshChannels(); }
+        });
+
+        LinearLayout chipRow = findViewById(R.id.chips);
+        for (int i = 0; i < CATS.length; i++) {
+            TextView chip = new TextView(this);
+            chip.setText(CAT_LABELS[i]);
+            chip.setTextSize(11);
+            chip.setPadding(Ui.dp(this, 12), Ui.dp(this, 5), Ui.dp(this, 12), Ui.dp(this, 5));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i > 0) lp.leftMargin = Ui.dp(this, 6);
+            final String cat = CATS[i];
+            chip.setOnClickListener(v -> {
+                activeCat = cat;
+                renderChips();
+                refreshChannels();
+                list.scrollToPosition(0);
+            });
+            chips[i] = chip;
+            chipRow.addView(chip, lp);
+        }
+        renderChips();
+    }
+
+    private void renderChips() {
+        for (int i = 0; i < CATS.length; i++) {
+            boolean active = CATS[i].equals(activeCat);
+            chips[i].setBackground(active
+                    ? Ui.box(this, 0xFFFF5722, 16, 1, 0xFFFF5722)
+                    : Ui.box(this, 0xFF1E1E1E, 16, 1, 0xFF2E2E2E));
+            chips[i].setTextColor(active ? 0xFFFFFFFF : 0xFFB0B0B0);
+            chips[i].setTypeface(active ? Typeface.create("sans-serif-medium", Typeface.NORMAL) : Typeface.DEFAULT);
+        }
+    }
 
     private void loadStations(boolean showSpinner) {
-        if (showSpinner) progress.setVisibility(View.VISIBLE);
+        if (showSpinner) {
+            progress.setVisibility(View.VISIBLE);
+            emptyText.setVisibility(View.GONE);
+        }
         io.execute(() -> {
+            List<Station> fresh = null;
             try {
-                List<Station> fresh = repo.fetch();
-                main.post(() -> {
-                    allStations = fresh;
-                    progress.setVisibility(View.GONE);
-                    refreshList();
-                });
-            } catch (Exception e) {
-                main.post(() -> {
-                    progress.setVisibility(View.GONE);
-                    if (allStations.isEmpty()) {
-                        Toast.makeText(this, "Kanal listesi alınamadı. İnternet bağlantınızı kontrol edin.",
-                                Toast.LENGTH_LONG).show();
-                    }
-                    refreshList();
-                });
-            }
+                fresh = repo.fetch();
+            } catch (Exception ignored) { }
+            final List<Station> result = fresh;
+            main.post(() -> {
+                progress.setVisibility(View.GONE);
+                if (result != null) allStations = result;
+                else if (allStations.isEmpty())
+                    Toast.makeText(this, "Kanal listesi alınamadı. İnternet bağlantınızı kontrol edin.",
+                            Toast.LENGTH_LONG).show();
+                refreshChannels();
+            });
         });
     }
 
-    private void showTab(boolean favoritesTab) {
-        showingFavorites = favoritesTab;
-        int on = ContextCompat.getColor(this, R.color.accent);
-        int off = ContextCompat.getColor(this, R.color.panel);
-        tabAll.setBackgroundTintList(ColorStateList.valueOf(favoritesTab ? off : on));
-        tabFav.setBackgroundTintList(ColorStateList.valueOf(favoritesTab ? on : off));
-        refreshList();
-        list.scrollToPosition(0);
-    }
-
-    private void refreshList() {
-        List<Station> source = showingFavorites ? favorites.all() : allStations;
+    private void refreshChannels() {
         String q = search.getText().toString().trim().toLowerCase(TR);
         List<Station> shown = new ArrayList<>();
-        for (Station s : source) {
-            if (q.isEmpty() || s.name.toLowerCase(TR).contains(q) || s.info.toLowerCase(TR).contains(q)) {
-                shown.add(s);
-            }
+        for (Station s : allStations) {
+            boolean matchSearch = q.isEmpty() || s.name.toLowerCase(TR).contains(q)
+                    || s.tags.toLowerCase(TR).contains(q);
+            boolean matchCat = "Tümü".equals(activeCat) || activeCat.equals(s.category());
+            if (matchSearch && matchCat) shown.add(s);
         }
         adapter.setItems(shown);
+        countBadge.setText(shown.size() + " Kanal");
 
         if (!shown.isEmpty() || progress.getVisibility() == View.VISIBLE) {
             emptyText.setVisibility(View.GONE);
         } else {
             emptyText.setVisibility(View.VISIBLE);
-            if (!q.isEmpty()) emptyText.setText("“" + q + "” bulunamadı");
-            else if (showingFavorites) emptyText.setText("Henüz favori yok.\n\nKanallar listesinde ☆ yıldıza dokunarak ekleyebilirsiniz.");
-            else emptyText.setText("Kanal listesi boş.\n\n⚙ menüsünden “Listeyi yenile”ye dokunun.");
+            emptyText.setText(allStations.isEmpty()
+                    ? "Kanal listesi yüklenemedi.\nİnternet bağlantınızı kontrol edin."
+                    : "Aramanıza uygun kanal bulunamadı.");
         }
     }
 
     @Override
     public void onStationClick(Station s) {
-        play(s);
+        play(s, adapter.getItems());
+        show(SCR_PLAYER);
     }
 
     @Override
     public void onFavoriteClick(Station s) {
-        boolean added = favorites.toggle(s);
-        Toast.makeText(this, added ? "Favorilere eklendi" : "Favorilerden çıkarıldı", Toast.LENGTH_SHORT).show();
-        refreshList();
+        favorites.toggle(s);
+        adapter.notifyDataSetChanged();
     }
 
-    // ---------- Oynatma ----------
+    // ================= Favoriler =================
 
-    private void play(Station s) {
+    private void setupFavorites() {
+        favRows = findViewById(R.id.favRows);
+        favScroll = findViewById(R.id.favScroll);
+        favEmpty = findViewById(R.id.favEmpty);
+        favCount = findViewById(R.id.favCount);
+    }
+
+    private void renderFavorites() {
+        List<Station> favs = favorites.all();
+        favCount.setText(favs.size() + " Kayıtlı");
+        favRows.removeAllViews();
+        favScroll.setVisibility(favs.isEmpty() ? View.GONE : View.VISIBLE);
+        favEmpty.setVisibility(favs.isEmpty() ? View.VISIBLE : View.GONE);
+
+        LayoutInflater inf = LayoutInflater.from(this);
+        String currentId = currentPlayingId();
+        favRenderedId = currentId;
+        for (Station s : favs) {
+            View row = inf.inflate(R.layout.item_fav, favRows, false);
+            boolean playing = s.id.equals(currentId);
+            GradientDrawable inner = playing
+                    ? Ui.innerCard(this, 0x26BB86FC, 0xFF1E1E1E, 0xFF2E263D)
+                    : Ui.innerCard(this, 0xFF1E1E1E, 0xFF1E1E1E, 0xFF2E263D);
+            row.setBackground(Ui.leftBorderCard(this, playing ? 0xFF00E676 : 0xFFBB86FC, inner, 12));
+
+            TextView icon = row.findViewById(R.id.icon);
+            icon.setText(s.icon());
+            icon.setBackground(Ui.box(this, 0x26BB86FC, 10, 0, 0));
+            ((TextView) row.findViewById(R.id.name)).setText(s.name);
+            TextView tag = row.findViewById(R.id.tag);
+            tag.setText(playing ? "● Şu An Çalıyor • " + s.tagText() : s.tagText());
+            tag.setTextColor(playing ? 0xFF00E676 : 0xFF9E9E9E);
+
+            row.setOnClickListener(v -> {
+                play(s, favorites.all());
+                show(SCR_PLAYER);
+            });
+            row.findViewById(R.id.remove).setOnClickListener(v -> {
+                favorites.toggle(s);
+                renderFavorites();
+                adapter.notifyDataSetChanged();
+            });
+            favRows.addView(row);
+        }
+    }
+
+    // ================= Oynatiliyor =================
+
+    private void setupPlayer() {
+        liveStatus = findViewById(R.id.liveStatus);
+        disc = findViewById(R.id.disc);
+        discGlow = findViewById(R.id.discGlow);
+        stName = findViewById(R.id.stName);
+        stGenre = findViewById(R.id.stGenre);
+        stTrack = findViewById(R.id.stTrack);
+        stCodec = findViewById(R.id.stCodec);
+        playBtn = findViewById(R.id.playBtn);
+        favBtn = findViewById(R.id.favBtn);
+        volSlider = findViewById(R.id.volSlider);
+
+        discGlow.setBackground(glowDrawable());
+        if (Build.VERSION.SDK_INT >= 28) {
+            playBtn.setOutlineSpotShadowColor(0xFFFF5722);
+            playBtn.setOutlineAmbientShadowColor(0xFFFF5722);
+        }
+
+        playBtn.setOnClickListener(v -> togglePlay());
+        findViewById(R.id.prevBtn).setOnClickListener(v -> skip(-1));
+        findViewById(R.id.nextBtn).setOnClickListener(v -> skip(1));
+        favBtn.setOnClickListener(v -> {
+            if (current == null) return;
+            favorites.toggle(current);
+            renderFavButton();
+            adapter.notifyDataSetChanged();
+        });
+
+        volSlider.setProgress(Math.round(settings.getFloat("volume", 1f) * 100));
+        volSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
+                if (!fromUser) return;
+                if (controller != null) controller.setVolume(p / 100f);
+                settings.edit().putFloat("volume", p / 100f).apply();
+            }
+            public void onStartTrackingTouch(SeekBar sb) { }
+            public void onStopTrackingTouch(SeekBar sb) { }
+        });
+        renderPlayer();
+    }
+
+    private GradientDrawable glowDrawable() {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        g.setGradientRadius(Ui.dp(this, 97));
+        if (Build.VERSION.SDK_INT >= 29) {
+            g.setColors(new int[]{0x4DFF5722, 0x4DFF5722, 0x00FF5722}, new float[]{0f, 0.71f, 1f});
+        } else {
+            g.setColors(new int[]{0x4DFF5722, 0x00FF5722});
+        }
+        return g;
+    }
+
+    private GradientDrawable discDrawable(boolean active) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        d.setGradientRadius(Ui.dp(this, 97.6f));
+        d.setColors(new int[]{0xFF252525, 0xFF171717});
+        d.setStroke(Ui.dp(this, 3), active ? 0xFFFF5722 : 0xFF444444);
+        return d;
+    }
+
+    private void renderPlayer() {
+        Station s = current;
+        if (s == null) {
+            disc.setText("📻");
+            stName.setText("Kanal seçilmedi");
+            stGenre.setText("Kanallar listesinden bir radyo seçin");
+            stTrack.setVisibility(View.GONE);
+            stCodec.setText("");
+            favBtn.setVisibility(View.INVISIBLE);
+        } else {
+            disc.setText(s.icon());
+            stName.setText(s.name);
+            stGenre.setText(s.tagText());
+            stTrack.setVisibility(View.VISIBLE);
+            stCodec.setText(s.codecText());
+            favBtn.setVisibility(View.VISIBLE);
+            renderFavButton();
+        }
+        renderPlayingState();
+    }
+
+    private void renderFavButton() {
+        boolean fav = current != null && favorites.contains(current);
+        favBtn.setText(fav ? "⭐ Favorilerde Ekli" : "☆ Favorilere Ekle");
+        favBtn.setTextColor(fav ? 0xFFE0C6FF : 0xFFAAAAAA);
+        favBtn.setBackground(fav
+                ? Ui.box(this, 0x24BB86FC, 20, 1, 0xFFBB86FC)
+                : Ui.box(this, 0xFF222222, 20, 1, 0xFF444444));
+    }
+
+    private void renderPlayingState() {
+        boolean hasItem = controller != null && controller.getMediaItemCount() > 0;
+        boolean wantsPlay = hasItem && controller.getPlayWhenReady();
+        boolean buffering = wantsPlay && controller.getPlaybackState() == Player.STATE_BUFFERING;
+        boolean error = hasItem && controller.getPlayerError() != null;
+
+        playBtn.setText(wantsPlay ? "⏸️" : "▶️");
+        disc.setBackground(discDrawable(wantsPlay));
+        disc.setAlpha(wantsPlay ? 1f : 0.7f);
+        discGlow.setVisibility(wantsPlay ? View.VISIBLE : View.INVISIBLE);
+
+        if (error && !controller.isPlaying()) {
+            liveStatus.setText("⚠ BAĞLANTI YOK");
+            liveStatus.setTextColor(0xFFFF8A65);
+        } else if (buffering) {
+            liveStatus.setText("◌ BAĞLANIYOR");
+            liveStatus.setTextColor(0xFFFFB74D);
+        } else if (wantsPlay) {
+            liveStatus.setText("● CANLI YAYIN");
+            liveStatus.setTextColor(0xFF00E676);
+        } else {
+            liveStatus.setText("⏸ DURAKLATILDI");
+            liveStatus.setTextColor(0xFFFFB74D);
+        }
+
+        String song = null;
+        if (hasItem && controller.isPlaying()) {
+            CharSequence t = controller.getMediaMetadata().title;
+            if (t != null && current != null && !t.toString().trim().isEmpty()
+                    && !t.toString().equals(current.name)) song = t.toString();
+        }
+        stTrack.setText("🎶 " + (song != null ? song : (buffering ? "Yayına bağlanılıyor…" : "Canlı yayın")));
+
+        String id = currentPlayingId();
+        adapter.setCurrentId(id);
+        boolean changed = id == null ? favRenderedId != null : !id.equals(favRenderedId);
+        if (screen == SCR_FAVS && changed) renderFavorites();
+    }
+
+    /** Oynaticidaki kanali ekrandaki kanalla eslestir. */
+    private void syncCurrent() {
+        if (controller == null) return;
+        MediaItem item = controller.getCurrentMediaItem();
+        if (item == null) return;
+        if (current != null && current.id.equals(item.mediaId)) return;
+        Station found = findStation(item.mediaId);
+        if (found != null) {
+            current = found;
+            renderPlayer();
+        }
+    }
+
+    private String currentPlayingId() {
+        if (controller == null || controller.getMediaItemCount() == 0) return null;
+        MediaItem item = controller.getCurrentMediaItem();
+        return item != null && controller.getPlayWhenReady() ? item.mediaId : null;
+    }
+
+    private Station findStation(String id) {
+        for (Station s : allStations) if (s.id.equals(id)) return s;
+        for (Station s : favorites.all()) if (s.id.equals(id)) return s;
+        Station last = loadLastStation();
+        return last != null && last.id.equals(id) ? last : null;
+    }
+
+    private void play(Station s, List<Station> context) {
+        current = s;
+        if (context != null && !context.isEmpty()) playContext = new ArrayList<>(context);
+        saveLastStation(s);
+        renderPlayer();
         if (controller == null) {
             pendingStation = s;
             return;
@@ -239,104 +588,118 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
                 .setMediaMetadata(new MediaMetadata.Builder()
                         .setTitle(s.name)
                         .setStation(s.name)
-                        .setArtist("Canlı yayın")
+                        .setArtist(s.tagText())
                         .build())
                 .build();
         controller.setMediaItem(item);
         controller.prepare();
         controller.play();
-        nowName.setText(s.name);
-        nowStatus.setText("Bağlanıyor…");
+        askBatteryOnce();
     }
 
     private void togglePlay() {
         if (controller == null) return;
-        if (controller.getPlayWhenReady() && controller.getMediaItemCount() > 0) {
+        if (controller.getMediaItemCount() > 0 && controller.getPlayWhenReady()) {
             controller.stop(); // canli yayinda duraklatma yerine durdur
         } else if (controller.getMediaItemCount() > 0) {
             controller.prepare();
             controller.play();
+        } else if (current != null) {
+            play(current, playContext);
         } else {
             Toast.makeText(this, "Önce listeden bir kanal seçin", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void updatePlayerUi() {
-        if (controller == null) return;
-        MediaItem item = controller.getCurrentMediaItem();
-        if (item == null) {
-            nowName.setText("Kanal seçilmedi");
-            nowStatus.setText("Listeden bir kanala dokunun");
-            playButton.setText("▶");
-            adapter.setCurrentId(null);
-            return;
-        }
-        CharSequence station = item.mediaMetadata.station != null
-                ? item.mediaMetadata.station : item.mediaMetadata.title;
-        nowName.setText(station);
-        adapter.setCurrentId(item.mediaId);
-
-        boolean wantsPlay = controller.getPlayWhenReady();
-        int state = controller.getPlaybackState();
-        playButton.setText(wantsPlay ? "■" : "▶");
-
-        if (controller.isPlaying()) {
-            CharSequence song = controller.getMediaMetadata().title;
-            if (song != null && station != null && !song.toString().equals(station.toString())) {
-                nowStatus.setText("♪ " + song);
-            } else {
-                nowStatus.setText("Çalıyor");
+    private void skip(int dir) {
+        List<Station> ctx = playContext.isEmpty() ? allStations : playContext;
+        if (ctx.isEmpty()) return;
+        int idx = -1;
+        if (current != null) {
+            for (int i = 0; i < ctx.size(); i++) {
+                if (ctx.get(i).id.equals(current.id)) { idx = i; break; }
             }
-        } else if (wantsPlay && state == Player.STATE_BUFFERING) {
-            nowStatus.setText("Bağlanıyor…");
-        } else if (controller.getPlayerError() != null) {
-            nowStatus.setText("Yayın açılamadı – başka kanal deneyin");
-        } else {
-            nowStatus.setText("Durduruldu");
         }
+        int next = idx < 0 ? 0 : (idx + dir + ctx.size()) % ctx.size();
+        play(ctx.get(next), ctx);
     }
 
-    // ---------- Ayarlar ----------
-
-    private void showSettings() {
-        String[] options = {
-                "🔄  Kanal listesini yenile",
-                "🔋  Arka planda kesilmesin (pil ayarı)",
-                "ℹ️  Hakkında"
-        };
-        new AlertDialog.Builder(this)
-                .setTitle("Ayarlar")
-                .setItems(options, (d, which) -> {
-                    if (which == 0) {
-                        Toast.makeText(this, "Liste yenileniyor…", Toast.LENGTH_SHORT).show();
-                        loadStations(true);
-                    } else if (which == 1) {
-                        askIgnoreBatteryOptimization();
-                    } else {
-                        new AlertDialog.Builder(this)
-                                .setTitle("Sade Radyo")
-                                .setMessage("Türkiye radyo kanalları.\n\nKanal listesi radio-browser.info "
-                                        + "açık veritabanından alınır.\n\nToplam kanal: " + allStations.size()
-                                        + "\nFavori: " + favorites.all().size())
-                                .setPositiveButton("Tamam", null)
-                                .show();
-                    }
-                })
-                .show();
-    }
-
-    private void askIgnoreBatteryOptimization() {
-        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-        if (pm != null && pm.isIgnoringBatteryOptimizations(getPackageName())) {
-            Toast.makeText(this, "Zaten açık: uygulama arka planda kısıtlanmıyor", Toast.LENGTH_LONG).show();
-            return;
-        }
+    private void saveLastStation(Station s) {
         try {
-            Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                    Uri.parse("package:" + getPackageName()));
-            startActivity(i);
+            settings.edit().putString("last_station", s.toJson().toString()).apply();
+        } catch (Exception ignored) { }
+    }
+
+    private Station loadLastStation() {
+        try {
+            String json = getSharedPreferences("settings", Context.MODE_PRIVATE).getString("last_station", null);
+            return json == null ? null : Station.fromJson(new JSONObject(json));
         } catch (Exception e) {
-            startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            return null;
+        }
+    }
+
+    /** Samsung'da ekran kapaliyken kesilmemesi icin bir kez pil izni iste. */
+    private void askBatteryOnce() {
+        if (settings.getBoolean("battery_asked", false)) return;
+        settings.edit().putBoolean("battery_asked", true).apply();
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        if (pm != null && pm.isIgnoringBatteryOptimizations(getPackageName())) return;
+        try {
+            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception ignored) { }
+    }
+
+    // ================= Ayarlar =================
+
+    private void setupSettings() {
+        bindSwitch(R.id.swNoisy, "noisy", true);
+        bindSwitch(R.id.swReconnect, "reconnect", true);
+        bindSwitch(R.id.swAutoplay, "autoplay", false);
+
+        sleepPills = new TextView[]{
+                findViewById(R.id.sleep0), findViewById(R.id.sleep15),
+                findViewById(R.id.sleep30), findViewById(R.id.sleep60)};
+        for (int i = 0; i < sleepPills.length; i++) {
+            final int minutes = SLEEP_MINUTES[i];
+            sleepPills[i].setOnClickListener(v -> {
+                long end = minutes == 0 ? 0 : System.currentTimeMillis() + minutes * 60_000L;
+                settings.edit().putInt("sleep_min", minutes).putLong("sleep_end", end).apply();
+                if (minutes > 0) {
+                    Toast.makeText(this, minutes + " dakika sonra radyo kapanacak", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+        renderSleep();
+
+        findViewById(R.id.resetFavs).setOnClickListener(v -> {
+            favorites.clear();
+            adapter.notifyDataSetChanged();
+            renderFavButton();
+            Toast.makeText(this, "Favori listesi temizlendi.", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void bindSwitch(int id, String key, boolean def) {
+        SwitchCompat sw = findViewById(id);
+        sw.setThumbTintList(null);
+        sw.setTrackTintList(null);
+        sw.setChecked(settings.getBoolean(key, def));
+        sw.setOnCheckedChangeListener((b, checked) -> settings.edit().putBoolean(key, checked).apply());
+    }
+
+    private void renderSleep() {
+        if (sleepPills == null) return;
+        int selected = settings.getLong("sleep_end", 0) > System.currentTimeMillis()
+                ? settings.getInt("sleep_min", 0) : 0;
+        for (int i = 0; i < sleepPills.length; i++) {
+            boolean on = SLEEP_MINUTES[i] == selected;
+            sleepPills[i].setBackground(on
+                    ? Ui.box(this, 0x33BB86FC, 10, 1, 0xFFBB86FC)
+                    : Ui.box(this, 0xFF262626, 10, 1, 0xFF383838));
+            sleepPills[i].setTextColor(on ? 0xFFE0C6FF : 0xFFBBBBBB);
+            sleepPills[i].setTypeface(on ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         }
     }
 }
