@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,7 +21,15 @@ jobs:
           gradle-version: '8.7'
       - name: APK derle
         run: gradle assembleRelease --no-daemon
+      - name: APK'yi adlandir
+        run: cp app/build/outputs/apk/release/app-release.apk SadeRadyo.apk
       - uses: actions/upload-artifact@v4
         with:
           name: SadeRadyo-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: SadeRadyo.apk
+      - name: Indirme sayfasina koy (Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete son-surum --yes --cleanup-tag || true
+          gh release create son-surum SadeRadyo.apk --title "Sade Radyo – son sürüm" --notes "Telefondan SadeRadyo.apk dosyasına dokunarak indirip kurun."
