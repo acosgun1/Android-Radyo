@@ -6,6 +6,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.media.AudioManager;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -23,7 +25,6 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -32,6 +33,8 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.Player;
@@ -58,9 +61,13 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private static final int SCR_CHANNELS = 0, SCR_FAVS = 1, SCR_PLAYER = 2, SCR_SETTINGS = 3;
     private static final String[] NAV_ICONS = {"📻", "⭐", "▶️", "⚙️"};
     private static final String[] NAV_LABELS = {"Kanallar", "Favoriler", "Oynatılıyor", "Ayarlar"};
-    private static final int[] NAV_COLORS = {0xFFFF5722, 0xFFBB86FC, 0xFF00E676, 0xFFFF7043};
+    private static final int[] NAV_COLORS = {R.color.orange, R.color.purple, R.color.green, R.color.o2};
     private static final String[] CATS = {"Tümü", "Pop", "Rock", "Türkü", "Slow"};
     private static final String[] CAT_LABELS = {"Tümü", "Pop", "Rock", "Türkü", "Slow & Caz"};
+
+    private int c(int res) {
+        return ContextCompat.getColor(this, res);
+    }
 
     private StationRepository repo;
     private Favorites favorites;
@@ -75,6 +82,8 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private final TextView[] navLabels = new TextView[4];
     private final TextView[] chips = new TextView[CATS.length];
     private TextView[] sleepPills;
+    private TextView[] themePills;
+    private static final String[] THEME_MODES = {"system", "dark", "light"};
     private static final int[] SLEEP_MINUTES = {0, 15, 30, 60};
 
     // Kanallar
@@ -97,7 +106,6 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private View discGlow;
     private android.widget.ImageView discLogo;
     private String discLogoId = "";
-    private SeekBar volSlider;
 
     private ListenableFuture<MediaController> controllerFuture;
     private MediaController controller;
@@ -126,6 +134,12 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        setVolumeControlStream(AudioManager.STREAM_MUSIC); // ses tuslari sistem medya sesini ayarlar
+        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        WindowInsetsControllerCompat wic = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        wic.setAppearanceLightStatusBars(!dark);
+        wic.setAppearanceLightNavigationBars(!dark);
 
         repo = new StationRepository(this);
         favorites = new Favorites(this);
@@ -160,8 +174,23 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         allStations = repo.loadCached(country);
         refreshChannels();
         loadStations(allStations.isEmpty());
-        show(SCR_CHANNELS);
+        if (savedInstanceState != null) {
+            activeCat = savedInstanceState.getString("cat", "Tümü");
+            renderChips();
+            search.setText(savedInstanceState.getString("query", ""));
+            show(savedInstanceState.getInt("screen", SCR_CHANNELS));
+        } else {
+            show(SCR_CHANNELS);
+        }
         settings.registerOnSharedPreferenceChangeListener(settingsListener);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt("screen", screen);
+        out.putString("cat", activeCat);
+        out.putString("query", search.getText().toString());
     }
 
     @Override
@@ -176,7 +205,6 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
                 return;
             }
             controller.addListener(playerListener);
-            volSlider.setProgress(Math.round(controller.getVolume() * 100));
             if (pendingStation != null) {
                 Station s = pendingStation;
                 pendingStation = null;
@@ -252,8 +280,8 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         for (int i = 0; i < 4; i++) {
             screens[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
             boolean active = i == index;
-            int color = NAV_COLORS[index];
-            navLabels[i].setTextColor(active ? color : 0xFF888888);
+            int color = c(NAV_COLORS[index]);
+            navLabels[i].setTextColor(active ? color : c(R.color.t88));
             navLabels[i].setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             navIcons[i].setBackground(active
                     ? Ui.box(this, (0x33 << 24) | (color & 0xFFFFFF), 18, 0, 0) : null);
@@ -325,8 +353,8 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             boolean active = CATS[i].equals(activeCat);
             chips[i].setBackground(active
                     ? Ui.box(this, 0xFFFF5722, 16, 1, 0xFFFF5722)
-                    : Ui.box(this, 0xFF1E1E1E, 16, 1, 0xFF2E2E2E));
-            chips[i].setTextColor(active ? 0xFFFFFFFF : 0xFFB0B0B0);
+                    : Ui.box(this, c(R.color.card), 16, 1, c(R.color.line2)));
+            chips[i].setTextColor(active ? 0xFFFFFFFF : c(R.color.tb0));
             chips[i].setTypeface(active ? Typeface.create("sans-serif-medium", Typeface.NORMAL) : Typeface.DEFAULT);
         }
     }
@@ -564,7 +592,6 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         stCodec = findViewById(R.id.stCodec);
         playBtn = findViewById(R.id.playBtn);
         favBtn = findViewById(R.id.favBtn);
-        volSlider = findViewById(R.id.volSlider);
 
         discGlow.setBackground(glowDrawable());
         if (Build.VERSION.SDK_INT >= 28) {
@@ -582,16 +609,6 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             adapter.notifyDataSetChanged();
         });
 
-        volSlider.setProgress(Math.round(settings.getFloat("volume", 1f) * 100));
-        volSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
-                if (!fromUser) return;
-                if (controller != null) controller.setVolume(p / 100f);
-                settings.edit().putFloat("volume", p / 100f).apply();
-            }
-            public void onStartTrackingTouch(SeekBar sb) { }
-            public void onStopTrackingTouch(SeekBar sb) { }
-        });
         renderPlayer();
     }
 
@@ -613,8 +630,8 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         d.setShape(GradientDrawable.OVAL);
         d.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         d.setGradientRadius(Ui.dp(this, 97.6f));
-        d.setColors(new int[]{0xFF252525, 0xFF171717});
-        d.setStroke(Ui.dp(this, 3), active ? 0xFFFF5722 : 0xFF444444);
+        d.setColors(new int[]{c(R.color.disc1), c(R.color.disc2)});
+        d.setStroke(Ui.dp(this, 3), active ? 0xFFFF5722 : c(R.color.stroke3));
         return d;
     }
 
@@ -638,7 +655,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
                 Ui.loadLogo(discLogo, s, ok -> {
                     if (current == null || !current.id.equals(s.id)) return;
                     disc.setText(ok ? "" : s.icon());
-                    discLogo.setBackground(ok ? Ui.box(this, 0xFF262626, 22, 0, 0) : null);
+                    discLogo.setBackground(ok ? Ui.box(this, c(R.color.box), 22, 0, 0) : null);
                 });
             }
             stName.setText(s.name);
@@ -654,10 +671,10 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private void renderFavButton() {
         boolean fav = current != null && favorites.contains(current);
         favBtn.setText(fav ? "⭐ Favorilerde Ekli" : "☆ Favorilere Ekle");
-        favBtn.setTextColor(fav ? 0xFFE0C6FF : 0xFFAAAAAA);
+        favBtn.setTextColor(fav ? c(R.color.purple_text) : c(R.color.taa));
         favBtn.setBackground(fav
-                ? Ui.box(this, 0x24BB86FC, 20, 1, 0xFFBB86FC)
-                : Ui.box(this, 0xFF222222, 20, 1, 0xFF444444));
+                ? Ui.box(this, 0x24BB86FC, 20, 1, c(R.color.purple))
+                : Ui.box(this, c(R.color.btn_off), 20, 1, c(R.color.stroke3)));
     }
 
     private void renderPlayingState() {
@@ -673,16 +690,16 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
 
         if (error && !controller.isPlaying()) {
             liveStatus.setText("⚠ BAĞLANTI YOK");
-            liveStatus.setTextColor(0xFFFF8A65);
+            liveStatus.setTextColor(c(R.color.o3));
         } else if (buffering) {
             liveStatus.setText("◌ BAĞLANIYOR");
-            liveStatus.setTextColor(0xFFFFB74D);
+            liveStatus.setTextColor(c(R.color.amber));
         } else if (wantsPlay) {
             liveStatus.setText("● CANLI YAYIN");
-            liveStatus.setTextColor(0xFF00E676);
+            liveStatus.setTextColor(c(R.color.green));
         } else {
             liveStatus.setText("⏸ DURAKLATILDI");
-            liveStatus.setTextColor(0xFFFFB74D);
+            liveStatus.setTextColor(c(R.color.amber));
         }
 
         String song = null;
@@ -840,6 +857,17 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         bindSwitch(R.id.swReconnect, "reconnect", true);
         bindSwitch(R.id.swAutoplay, "autoplay", false);
 
+        themePills = new TextView[]{findViewById(R.id.themeSystem), findViewById(R.id.themeDark), findViewById(R.id.themeLight)};
+        for (int i = 0; i < themePills.length; i++) {
+            final String mode = THEME_MODES[i];
+            themePills[i].setOnClickListener(v -> {
+                if (mode.equals(settings.getString("theme", "system"))) return;
+                settings.edit().putString("theme", mode).apply();
+                App.applyTheme(mode); // ekran yeniden olusturulur, sekme korunur
+            });
+        }
+        renderTheme();
+
         sleepPills = new TextView[]{
                 findViewById(R.id.sleep0), findViewById(R.id.sleep15),
                 findViewById(R.id.sleep30), findViewById(R.id.sleep60)};
@@ -879,6 +907,18 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         sw.setOnCheckedChangeListener((b, checked) -> settings.edit().putBoolean(key, checked).apply());
     }
 
+    private void renderTheme() {
+        String cur = settings.getString("theme", "system");
+        for (int i = 0; i < themePills.length; i++) {
+            boolean on = THEME_MODES[i].equals(cur);
+            themePills[i].setBackground(on
+                    ? Ui.box(this, 0x33BB86FC, 10, 1, c(R.color.purple))
+                    : Ui.box(this, c(R.color.box), 10, 1, c(R.color.stroke2)));
+            themePills[i].setTextColor(on ? c(R.color.purple_text) : c(R.color.tbb));
+            themePills[i].setTypeface(on ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        }
+    }
+
     private void renderSleep() {
         if (sleepPills == null) return;
         int selected = settings.getLong("sleep_end", 0) > System.currentTimeMillis()
@@ -886,9 +926,9 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         for (int i = 0; i < sleepPills.length; i++) {
             boolean on = SLEEP_MINUTES[i] == selected;
             sleepPills[i].setBackground(on
-                    ? Ui.box(this, 0x33BB86FC, 10, 1, 0xFFBB86FC)
-                    : Ui.box(this, 0xFF262626, 10, 1, 0xFF383838));
-            sleepPills[i].setTextColor(on ? 0xFFE0C6FF : 0xFFBBBBBB);
+                    ? Ui.box(this, 0x33BB86FC, 10, 1, c(R.color.purple))
+                    : Ui.box(this, c(R.color.box), 10, 1, c(R.color.stroke2)));
+            sleepPills[i].setTextColor(on ? c(R.color.purple_text) : c(R.color.tbb));
             sleepPills[i].setTypeface(on ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         }
     }

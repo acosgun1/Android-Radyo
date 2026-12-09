@@ -18,6 +18,10 @@ import java.util.function.Consumer;
 final class Ui {
     private Ui() { }
 
+    static int c(Context ctx, int res) {
+        return androidx.core.content.ContextCompat.getColor(ctx, res);
+    }
+
     static int dp(Context c, float v) {
         return Math.round(v * c.getResources().getDisplayMetrics().density);
     }
@@ -41,7 +45,7 @@ final class Ui {
     /** Sol kenari 4dp renkli kart (favoriler). */
     static Drawable leftBorderCard(Context c, int leftColor, Drawable inner, float radius) {
         GradientDrawable left = box(c, leftColor, radius, 0, 0);
-        GradientDrawable hole = box(c, 0xFF121212, radius, 0, 0);
+        GradientDrawable hole = box(c, c(c, R.color.bg), radius, 0, 0);
         LayerDrawable ld = new LayerDrawable(new Drawable[]{left, hole, inner});
         int l = dp(c, 4);
         ld.setLayerInset(1, l, 0, 0, 0);

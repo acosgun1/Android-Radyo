@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#F5F5F5"
+            android:textColor="@color/text"
             android:textSize="14sp"
             android:textStyle="bold" />
         <TextView
@@ -60,6 +60,6 @@
         android:layout_height="wrap_content"
         android:padding="4dp"
         android:text="★"
-        android:textColor="#FFC107"
+        android:textColor="@color/star"
         android:textSize="20sp" />
 </LinearLayout>

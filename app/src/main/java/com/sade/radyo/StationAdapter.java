@@ -65,22 +65,22 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
         boolean fav = favorites.contains(s);
 
         h.card.setBackground(playing
-                ? Ui.hGradient(c, 0x2EFF5722, 0xFF1E1E1E, 12, 1, 0xFFFF5722)
-                : Ui.box(c, 0xFF1E1E1E, 12, 1, 0xFF2A2A2A));
-        h.iconBox.setBackground(Ui.box(c, playing ? 0x38FF5722 : 0xFF262626, 10, 0, 0));
+                ? Ui.hGradient(c, 0x2EFF5722, Ui.c(c, R.color.card), 12, 1, 0xFFFF5722)
+                : Ui.box(c, Ui.c(c, R.color.card), 12, 1, Ui.c(c, R.color.line)));
+        h.iconBox.setBackground(Ui.box(c, playing ? 0x38FF5722 : Ui.c(c, R.color.box), 10, 0, 0));
         h.icon.setText(playing ? "📊" : s.icon());
         Ui.loadLogo(h.logo, s, ok -> h.icon.setVisibility(ok ? View.GONE : View.VISIBLE));
 
         h.name.setText(s.name);
-        h.name.setTextColor(playing ? 0xFFFF8A65 : 0xFFF5F5F5);
+        h.name.setTextColor(playing ? Ui.c(c, R.color.o3) : Ui.c(c, R.color.text));
         h.name.setTypeface(playing ? Typeface.DEFAULT_BOLD : Typeface.create("sans-serif-medium", Typeface.NORMAL));
 
         String t = showCountry && !s.cc.isEmpty() ? Countries.flag(s.cc) + " " + s.tagText() : s.tagText();
         h.tag.setText(playing ? "● Canlı • " + t : t);
-        h.tag.setTextColor(playing ? 0xFF00E676 : 0xFF9E9E9E);
+        h.tag.setTextColor(playing ? Ui.c(c, R.color.green) : Ui.c(c, R.color.t9e));
 
         h.star.setText(fav ? "★" : "☆");
-        h.star.setTextColor(fav ? 0xFFFFC107 : 0xFF666666);
+        h.star.setTextColor(fav ? Ui.c(c, R.color.star) : Ui.c(c, R.color.star_off));
 
         h.card.setOnClickListener(v -> listener.onStationClick(s));
         h.star.setOnClickListener(v -> listener.onFavoriteClick(s));
