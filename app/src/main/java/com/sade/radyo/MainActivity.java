@@ -209,16 +209,24 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
 
             TextView icon = new TextView(this);
             icon.setText(NAV_ICONS[i]);
-            icon.setTextSize(16);
-            icon.setPadding(Ui.dp(this, 12), Ui.dp(this, 2), Ui.dp(this, 12), Ui.dp(this, 2));
-            item.addView(icon);
+            icon.setTextSize(24);
+            icon.setGravity(Gravity.CENTER);
+            icon.setIncludeFontPadding(false);
+            icon.setPadding(Ui.dp(this, 14), Ui.dp(this, 3), Ui.dp(this, 14), Ui.dp(this, 3));
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            ilp.gravity = Gravity.CENTER_HORIZONTAL;
+            item.addView(icon, ilp);
 
             TextView label = new TextView(this);
             label.setText(NAV_LABELS[i]);
             label.setTextSize(11);
+            label.setGravity(Gravity.CENTER);
+            label.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
             LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            llp.topMargin = Ui.dp(this, 3);
+            llp.topMargin = Ui.dp(this, 2);
+            llp.gravity = Gravity.CENTER_HORIZONTAL;
             item.addView(label, llp);
 
             final int index = i;
@@ -238,7 +246,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             navLabels[i].setTextColor(active ? color : 0xFF888888);
             navLabels[i].setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             navIcons[i].setBackground(active
-                    ? Ui.box(this, (0x33 << 24) | (color & 0xFFFFFF), 12, 0, 0) : null);
+                    ? Ui.box(this, (0x33 << 24) | (color & 0xFFFFFF), 18, 0, 0) : null);
         }
         if (index == SCR_FAVS) renderFavorites();
         if (index == SCR_PLAYER) renderPlayer();
