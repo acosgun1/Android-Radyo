@@ -62,7 +62,8 @@ public class FavAdapter extends RecyclerView.Adapter<FavAdapter.Holder> {
         GradientDrawable inner = Ui.innerCard(c, playing ? 0x26BB86FC : 0xFF1E1E1E, 0xFF1E1E1E, 0xFF2E263D);
         h.itemView.setBackground(Ui.leftBorderCard(c, playing ? 0xFF00E676 : 0xFFBB86FC, inner, 12));
         h.icon.setText(s.icon());
-        h.icon.setBackground(Ui.box(c, 0x26BB86FC, 10, 0, 0));
+        h.iconBox.setBackground(Ui.box(c, 0x26BB86FC, 10, 0, 0));
+        Ui.loadLogo(h.logo, s, ok -> h.icon.setVisibility(ok ? View.GONE : View.VISIBLE));
         h.name.setText(s.name);
         h.tag.setText(playing ? "● Şu An Çalıyor • " + s.tagText() : s.tagText());
         h.tag.setTextColor(playing ? 0xFF00E676 : 0xFF9E9E9E);
@@ -77,10 +78,14 @@ public class FavAdapter extends RecyclerView.Adapter<FavAdapter.Holder> {
 
     static class Holder extends RecyclerView.ViewHolder {
         final TextView icon, name, tag, remove;
+        final View iconBox;
+        final android.widget.ImageView logo;
 
         Holder(View v) {
             super(v);
             icon = v.findViewById(R.id.icon);
+            iconBox = v.findViewById(R.id.iconBox);
+            logo = v.findViewById(R.id.logo);
             name = v.findViewById(R.id.name);
             tag = v.findViewById(R.id.tag);
             remove = v.findViewById(R.id.remove);

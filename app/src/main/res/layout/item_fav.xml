@@ -11,12 +11,23 @@
     android:paddingEnd="13dp"
     android:paddingBottom="13dp">
 
-    <TextView
-        android:id="@+id/icon"
+    <FrameLayout
+        android:id="@+id/iconBox"
         android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:gravity="center"
-        android:textSize="19sp" />
+        android:layout_height="40dp">
+        <TextView
+            android:id="@+id/icon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:textSize="19sp" />
+        <ImageView
+            android:id="@+id/logo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="5dp"
+            android:scaleType="fitCenter" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"

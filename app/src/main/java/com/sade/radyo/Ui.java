@@ -4,6 +4,15 @@ import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
+import android.widget.ImageView;
+
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.target.Target;
+
+import java.util.function.Consumer;
 
 /** Tasarimdaki dinamik arka planlar. */
 final class Ui {
@@ -49,5 +58,27 @@ final class Ui {
         g.setCornerRadii(new float[]{rl, r, r, r, r, r, rl, r});
         g.setStroke(dp(c, 1), border);
         return g;
+    }
+
+    /** Kanal logosunu yukler; onResult(true) logo gorundu, false: emoji gosterilmeli. */
+    static void loadLogo(ImageView iv, Station s, Consumer<Boolean> onResult) {
+        Context c = iv.getContext();
+        Glide.with(c).clear(iv);
+        iv.setImageDrawable(null);
+        onResult.accept(false);
+        if (s == null || !s.logo.startsWith("http")) return;
+        Glide.with(c).load(s.logo).fitCenter().listener(new RequestListener<Drawable>() {
+            @Override
+            public boolean onLoadFailed(GlideException e, Object model, Target<Drawable> t, boolean first) {
+                onResult.accept(false);
+                return false;
+            }
+
+            @Override
+            public boolean onResourceReady(Drawable r, Object model, Target<Drawable> t, DataSource d, boolean first) {
+                onResult.accept(true);
+                return false;
+            }
+        }).into(iv);
     }
 }

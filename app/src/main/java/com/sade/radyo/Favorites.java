@@ -52,6 +52,18 @@ public class Favorites {
         save();
     }
 
+    /** Taze kanal bilgisiyle (logo vb.) favorileri guncelle; sirayi korur. */
+    public void refresh(List<Station> fresh) {
+        boolean changed = false;
+        for (Station f : fresh) {
+            if (map.containsKey(f.id)) {
+                map.put(f.id, f);
+                changed = true;
+            }
+        }
+        if (changed) save();
+    }
+
     public void clear() {
         map.clear();
         save();

@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import androidx.media3.common.MediaMetadata;
+import org.json.JSONArray;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -36,10 +38,13 @@ import java.util.List;
 public class PlaybackService extends MediaSessionService {
 
     private static final int MAX_RETRY = 10;
+    private static final int RETRIES_BEFORE_SKIP = 3;
 
     private MediaSession session;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int retryCount = 0;
+    private int skipsInRow = 0;
+    private boolean autoSkipping = false;
     private SharedPreferences settings;
     private final Runnable sleepTask = this::onSleepTimer;
     private final SharedPreferences.OnSharedPreferenceChangeListener settingsListener = (p, key) -> {
@@ -80,9 +85,10 @@ public class PlaybackService extends MediaSessionService {
         player.addListener(new Player.Listener() {
             @Override
             public void onPlayerError(@NonNull PlaybackException error) {
-                if (settings.getBoolean("reconnect", true)
-                        && retryCount < MAX_RETRY && player.getMediaItemCount() > 0) {
-                    retryCount++;
+                if (!settings.getBoolean("reconnect", true) || player.getMediaItemCount() == 0) return;
+                retryCount++;
+                if (retryCount > RETRIES_BEFORE_SKIP && skipToNextFavorite(player)) return;
+                if (retryCount <= MAX_RETRY) {
                     handler.postDelayed(() -> {
                         if (session != null) {
                             player.prepare();
@@ -94,12 +100,17 @@ public class PlaybackService extends MediaSessionService {
 
             @Override
             public void onIsPlayingChanged(boolean isPlaying) {
-                if (isPlaying) retryCount = 0;
+                if (isPlaying) {
+                    retryCount = 0;
+                    skipsInRow = 0;
+                }
             }
 
             @Override
             public void onMediaItemTransition(MediaItem mediaItem, int reason) {
                 retryCount = 0;
+                if (!autoSkipping) skipsInRow = 0;
+                autoSkipping = false;
             }
         });
 
@@ -130,6 +141,45 @@ public class PlaybackService extends MediaSessionService {
         player.setVolume(settings.getFloat("volume", 1f));
         settings.registerOnSharedPreferenceChangeListener(settingsListener);
         scheduleSleep();
+    }
+
+    /**
+     * Kanal acilamazsa favorilerde siradaki kanala gecer. Tum favoriler denenip
+     * hicbiri calmazsa vazgecer. Calan kanal favoride degilse atlamaz.
+     */
+    private boolean skipToNextFavorite(ExoPlayer player) {
+        try {
+            JSONArray arr = new JSONArray(getSharedPreferences("favorites", Context.MODE_PRIVATE)
+                    .getString("list", "[]"));
+            MediaItem cur = player.getCurrentMediaItem();
+            if (cur == null || arr.length() < 2) return false;
+            int idx = -1;
+            for (int i = 0; i < arr.length(); i++) {
+                if (arr.getJSONObject(i).optString("id").equals(cur.mediaId)) { idx = i; break; }
+            }
+            if (idx < 0) return false;
+            if (++skipsInRow >= arr.length()) return false; // hepsi denendi
+            Station next = Station.fromJson(arr.getJSONObject((idx + 1) % arr.length()));
+            MediaItem item = new MediaItem.Builder()
+                    .setMediaId(next.id)
+                    .setUri(next.url)
+                    .setRequestMetadata(new MediaItem.RequestMetadata.Builder()
+                            .setMediaUri(Uri.parse(next.url)).build())
+                    .setMediaMetadata(new MediaMetadata.Builder()
+                            .setTitle(next.name)
+                            .setStation(next.name)
+                            .setArtist(next.tagText())
+                            .setArtworkUri(next.logo.startsWith("http") ? Uri.parse(next.logo) : null)
+                            .build())
+                    .build();
+            autoSkipping = true;
+            player.setMediaItem(item);
+            player.prepare();
+            player.play();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** Uyku zamanlayicisi: ekran kapaliyken de serviste calisir. */

@@ -95,6 +95,8 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     // Oynatiliyor
     private TextView liveStatus, disc, stName, stGenre, stTrack, stCodec, playBtn, favBtn;
     private View discGlow;
+    private android.widget.ImageView discLogo;
+    private String discLogoId = "";
     private SeekBar volSlider;
 
     private ListenableFuture<MediaController> controllerFuture;
@@ -426,7 +428,10 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             main.post(() -> {
                 progress.setVisibility(View.GONE);
                 if (!cc.equals(country)) return; // bu arada ulke degisti
-                if (result != null) allStations = result;
+                if (result != null) {
+                    allStations = result;
+                    favorites.refresh(result);
+                }
                 else if (allStations.isEmpty())
                     Toast.makeText(this, "Kanal listesi alınamadı. İnternet bağlantınızı kontrol edin.",
                             Toast.LENGTH_LONG).show();
@@ -551,6 +556,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private void setupPlayer() {
         liveStatus = findViewById(R.id.liveStatus);
         disc = findViewById(R.id.disc);
+        discLogo = findViewById(R.id.discLogo);
         discGlow = findViewById(R.id.discGlow);
         stName = findViewById(R.id.stName);
         stGenre = findViewById(R.id.stGenre);
@@ -616,13 +622,25 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         Station s = current;
         if (s == null) {
             disc.setText("📻");
+            discLogoId = "";
+            Ui.loadLogo(discLogo, null, ok -> { });
+            discLogo.setBackground(null);
             stName.setText("Kanal seçilmedi");
             stGenre.setText("Kanallar listesinden bir radyo seçin");
             stTrack.setVisibility(View.GONE);
             stCodec.setText("");
             favBtn.setVisibility(View.INVISIBLE);
         } else {
-            disc.setText(s.icon());
+            if (!s.id.equals(discLogoId)) {
+                discLogoId = s.id;
+                disc.setText(s.icon());
+                discLogo.setBackground(null);
+                Ui.loadLogo(discLogo, s, ok -> {
+                    if (current == null || !current.id.equals(s.id)) return;
+                    disc.setText(ok ? "" : s.icon());
+                    discLogo.setBackground(ok ? Ui.box(this, 0xFF262626, 22, 0, 0) : null);
+                });
+            }
             stName.setText(s.name);
             stGenre.setText(s.tagText());
             stTrack.setVisibility(View.VISIBLE);
@@ -725,6 +743,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
                         .setTitle(s.name)
                         .setStation(s.name)
                         .setArtist(s.tagText())
+                        .setArtworkUri(s.logo.startsWith("http") ? Uri.parse(s.logo) : null)
                         .build())
                 .build();
         controller.setMediaItem(item);

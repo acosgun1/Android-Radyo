@@ -123,7 +123,7 @@ public class StationRepository {
             if (!seen.add(key)) continue; // ayni isimli kopyalari ele
 
             list.add(new Station(o.optString("stationuuid", url), name, url,
-                    o.optString("tags").trim(), o.optString("codec").trim(), o.optInt("bitrate"), o.optString("countrycode").trim()));
+                    o.optString("tags").trim(), o.optString("codec").trim(), o.optInt("bitrate"), o.optString("countrycode").trim(), o.optString("favicon").trim()));
         }
         return list;
     }

@@ -67,8 +67,9 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
         h.card.setBackground(playing
                 ? Ui.hGradient(c, 0x2EFF5722, 0xFF1E1E1E, 12, 1, 0xFFFF5722)
                 : Ui.box(c, 0xFF1E1E1E, 12, 1, 0xFF2A2A2A));
-        h.icon.setBackground(Ui.box(c, playing ? 0x38FF5722 : 0xFF262626, 10, 0, 0));
+        h.iconBox.setBackground(Ui.box(c, playing ? 0x38FF5722 : 0xFF262626, 10, 0, 0));
         h.icon.setText(playing ? "📊" : s.icon());
+        Ui.loadLogo(h.logo, s, ok -> h.icon.setVisibility(ok ? View.GONE : View.VISIBLE));
 
         h.name.setText(s.name);
         h.name.setTextColor(playing ? 0xFFFF8A65 : 0xFFF5F5F5);
@@ -93,11 +94,15 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
     static class Holder extends RecyclerView.ViewHolder {
         final View card;
         final TextView icon, name, tag, star;
+        final View iconBox;
+        final android.widget.ImageView logo;
 
         Holder(View v) {
             super(v);
             card = v.findViewById(R.id.card);
             icon = v.findViewById(R.id.icon);
+            iconBox = v.findViewById(R.id.iconBox);
+            logo = v.findViewById(R.id.logo);
             name = v.findViewById(R.id.name);
             tag = v.findViewById(R.id.tag);
             star = v.findViewById(R.id.star);

@@ -16,8 +16,9 @@ public class Station {
     public final String codec;
     public final int bitrate;
     public final String cc;
+    public final String logo;
 
-    public Station(String id, String name, String url, String tags, String codec, int bitrate, String cc) {
+    public Station(String id, String name, String url, String tags, String codec, int bitrate, String cc, String logo) {
         this.id = id;
         this.name = name;
         this.url = url;
@@ -25,6 +26,7 @@ public class Station {
         this.codec = codec == null ? "" : codec;
         this.bitrate = bitrate;
         this.cc = cc == null ? "" : cc;
+        this.logo = logo == null ? "" : logo;
     }
 
     /** Pop, Rock, Türkü, Slow veya "" */
@@ -88,11 +90,12 @@ public class Station {
         o.put("codec", codec);
         o.put("bitrate", bitrate);
         o.put("cc", cc);
+        o.put("logo", logo);
         return o;
     }
 
     public static Station fromJson(JSONObject o) {
         return new Station(o.optString("id"), o.optString("name"), o.optString("url"),
-                o.optString("tags", o.optString("info")), o.optString("codec"), o.optInt("bitrate"), o.optString("cc"));
+                o.optString("tags", o.optString("info")), o.optString("codec"), o.optInt("bitrate"), o.optString("cc"), o.optString("logo"));
     }
 }
