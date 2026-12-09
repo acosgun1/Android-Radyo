@@ -748,15 +748,20 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     }
 
     private void skip(int dir) {
-        List<Station> ctx = playContext.isEmpty() ? allStations : playContext;
-        if (ctx.isEmpty()) return;
+        // Onceki/sonraki daima favoriler listesinde gezer (sonsuz dongu)
+        List<Station> ctx = favorites.all();
+        if (ctx.isEmpty()) {
+            Toast.makeText(this, "Önceki/sonraki için önce favori ekleyin", Toast.LENGTH_SHORT).show();
+            return;
+        }
         int idx = -1;
         if (current != null) {
             for (int i = 0; i < ctx.size(); i++) {
                 if (ctx.get(i).id.equals(current.id)) { idx = i; break; }
             }
         }
-        int next = idx < 0 ? 0 : (idx + dir + ctx.size()) % ctx.size();
+        // Calan kanal favorilerde degilse: sonraki -> ilk favori, onceki -> son favori
+        int next = idx < 0 ? (dir > 0 ? 0 : ctx.size() - 1) : (idx + dir + ctx.size()) % ctx.size();
         play(ctx.get(next), ctx);
     }
 
