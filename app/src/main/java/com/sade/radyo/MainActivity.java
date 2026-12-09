@@ -185,6 +185,24 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         settings.registerOnSharedPreferenceChangeListener(settingsListener);
     }
 
+    /** Yatay modda durum ve gezinme cubuklarini gizler (kaydirinca gecici gorunur). */
+    private void applySystemBars() {
+        boolean land = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        WindowInsetsControllerCompat wic = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (land) {
+            wic.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            wic.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+        } else {
+            wic.show(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applySystemBars();
+    }
+
     @Override
     protected void onSaveInstanceState(@NonNull Bundle out) {
         super.onSaveInstanceState(out);
@@ -861,9 +879,9 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         for (int i = 0; i < themePills.length; i++) {
             final String mode = THEME_MODES[i];
             themePills[i].setOnClickListener(v -> {
-                if (mode.equals(settings.getString("theme", "system"))) return;
                 settings.edit().putString("theme", mode).apply();
-                App.applyTheme(mode); // ekran yeniden olusturulur, sekme korunur
+                renderTheme(); // ekran yeniden olusmasa bile secim hemen gorunsun
+                App.applyTheme(mode); // gerekirse ekran yeniden olusturulur, sekme korunur
             });
         }
         renderTheme();
