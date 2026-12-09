@@ -5,7 +5,7 @@ final class Countries {
     private Countries() { }
 
     static final String[][] LIST = {
-            {"TR", "Türkiye"}, {"DE", "Almanya"}, {"AZ", "Azerbaycan"}, {"US", "Amerika Birleşik Devletleri"},
+            {"ALL", "Tüm Dünya"}, {"TR", "Türkiye"}, {"DE", "Almanya"}, {"AZ", "Azerbaycan"}, {"US", "Amerika Birleşik Devletleri"},
             {"AT", "Avusturya"}, {"BE", "Belçika"}, {"BG", "Bulgaristan"}, {"CZ", "Çekya"},
             {"CN", "Çin"}, {"DK", "Danimarka"}, {"FI", "Finlandiya"}, {"FR", "Fransa"},
             {"NL", "Hollanda"}, {"GB", "Birleşik Krallık"}, {"IR", "İran"}, {"ES", "İspanya"},
@@ -22,6 +22,7 @@ final class Countries {
     };
 
     static String flag(String cc) {
+        if ("ALL".equals(cc)) return "🌍";
         if (cc == null || cc.length() != 2) return "🌐";
         int a = Character.codePointAt(cc, 0) - 'A' + 0x1F1E6;
         int b = Character.codePointAt(cc, 1) - 'A' + 0x1F1E6;

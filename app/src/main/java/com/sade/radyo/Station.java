@@ -15,14 +15,16 @@ public class Station {
     public final String tags;
     public final String codec;
     public final int bitrate;
+    public final String cc;
 
-    public Station(String id, String name, String url, String tags, String codec, int bitrate) {
+    public Station(String id, String name, String url, String tags, String codec, int bitrate, String cc) {
         this.id = id;
         this.name = name;
         this.url = url;
         this.tags = tags == null ? "" : tags;
         this.codec = codec == null ? "" : codec;
         this.bitrate = bitrate;
+        this.cc = cc == null ? "" : cc;
     }
 
     /** Pop, Rock, Türkü, Slow veya "" */
@@ -85,11 +87,12 @@ public class Station {
         o.put("tags", tags);
         o.put("codec", codec);
         o.put("bitrate", bitrate);
+        o.put("cc", cc);
         return o;
     }
 
     public static Station fromJson(JSONObject o) {
         return new Station(o.optString("id"), o.optString("name"), o.optString("url"),
-                o.optString("tags", o.optString("info")), o.optString("codec"), o.optInt("bitrate"));
+                o.optString("tags", o.optString("info")), o.optString("codec"), o.optInt("bitrate"), o.optString("cc"));
     }
 }

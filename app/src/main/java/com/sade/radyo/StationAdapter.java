@@ -24,6 +24,7 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
     private final Favorites favorites;
     private final Listener listener;
     private String currentId;
+    private boolean showCountry;
 
     public StationAdapter(Favorites favorites, Listener listener) {
         this.favorites = favorites;
@@ -34,6 +35,10 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
         items.clear();
         items.addAll(list);
         notifyDataSetChanged();
+    }
+
+    public void setShowCountry(boolean v) {
+        showCountry = v;
     }
 
     public List<Station> getItems() {
@@ -69,7 +74,8 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
         h.name.setTextColor(playing ? 0xFFFF8A65 : 0xFFF5F5F5);
         h.name.setTypeface(playing ? Typeface.DEFAULT_BOLD : Typeface.create("sans-serif-medium", Typeface.NORMAL));
 
-        h.tag.setText(playing ? "● Canlı • " + s.tagText() : s.tagText());
+        String t = showCountry && !s.cc.isEmpty() ? Countries.flag(s.cc) + " " + s.tagText() : s.tagText();
+        h.tag.setText(playing ? "● Canlı • " + t : t);
         h.tag.setTextColor(playing ? 0xFF00E676 : 0xFF9E9E9E);
 
         h.star.setText(fav ? "★" : "☆");

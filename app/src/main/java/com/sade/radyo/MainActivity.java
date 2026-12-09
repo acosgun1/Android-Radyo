@@ -87,6 +87,9 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private FavAdapter favAdapter;
     private TextView countryBtn;
     private String country = "TR";
+    private List<Station> searchResults = new ArrayList<>();
+    private String searchQuery = "";
+    private final Runnable searchTask = this::runRemoteSearch;
     private View favScroll, favEmpty;
     private TextView favCount;
     // Oynatiliyor
@@ -283,7 +286,10 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         search.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             public void onTextChanged(CharSequence s, int a, int b, int c) { }
-            public void afterTextChanged(Editable e) { refreshChannels(); }
+            public void afterTextChanged(Editable e) {
+                refreshChannels();
+                scheduleRemoteSearch();
+            }
         });
 
         countryBtn = findViewById(R.id.countryBtn);
@@ -323,6 +329,50 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         }
     }
 
+    private String query() {
+        return search.getText().toString().trim();
+    }
+
+    /** "Tum Dunya" seciliyken yazilan aramayi sunucuda tum radyolar arasinda yapar. */
+    private void scheduleRemoteSearch() {
+        main.removeCallbacks(searchTask);
+        String q = query();
+        if (!"ALL".equals(country) || q.length() < 2) {
+            searchQuery = "";
+            searchResults = new ArrayList<>();
+            if (progress.getVisibility() == View.VISIBLE && !allStations.isEmpty()) progress.setVisibility(View.GONE);
+            return;
+        }
+        progress.setVisibility(View.VISIBLE);
+        emptyText.setVisibility(View.GONE);
+        main.postDelayed(searchTask, 450);
+    }
+
+    private void runRemoteSearch() {
+        final String q = query();
+        final String cc = country;
+        if (!"ALL".equals(cc) || q.length() < 2) return;
+        io.execute(() -> {
+            List<Station> found = null;
+            try {
+                found = repo.search(cc, q);
+            } catch (Exception ignored) { }
+            final List<Station> result = found;
+            main.post(() -> {
+                if (!q.equals(query()) || !cc.equals(country)) return; // eski arama
+                progress.setVisibility(View.GONE);
+                if (result == null) {
+                    Toast.makeText(this, "Arama yapılamadı. İnternet bağlantınızı kontrol edin.",
+                            Toast.LENGTH_SHORT).show();
+                } else {
+                    searchQuery = q;
+                    searchResults = result;
+                }
+                refreshChannels();
+            });
+        });
+    }
+
     private void renderCountry() {
         countryBtn.setText(Countries.flag(country) + " ▾");
     }
@@ -347,6 +397,9 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private void setCountry(String cc) {
         if (cc.equals(country)) return;
         country = cc;
+        main.removeCallbacks(searchTask);
+        searchQuery = "";
+        searchResults = new ArrayList<>();
         settings.edit().putString("country", cc).apply();
         renderCountry();
         activeCat = "Tümü";
@@ -385,7 +438,9 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private void refreshChannels() {
         String q = search.getText().toString().trim().toLowerCase(TR);
         List<Station> shown = new ArrayList<>();
-        for (Station s : allStations) {
+        boolean useRemote = "ALL".equals(country) && !searchQuery.isEmpty() && searchQuery.toLowerCase(TR).equals(q);
+        adapter.setShowCountry("ALL".equals(country));
+        for (Station s : useRemote ? searchResults : allStations) {
             boolean matchSearch = q.isEmpty() || s.name.toLowerCase(TR).contains(q)
                     || s.tags.toLowerCase(TR).contains(q);
             boolean matchCat = "Tümü".equals(activeCat) || activeCat.equals(s.category());
@@ -398,7 +453,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             emptyText.setVisibility(View.GONE);
         } else {
             emptyText.setVisibility(View.VISIBLE);
-            emptyText.setText(allStations.isEmpty()
+            emptyText.setText(allStations.isEmpty() && q.isEmpty()
                     ? "Kanal listesi yüklenemedi.\nİnternet bağlantınızı kontrol edin."
                     : "Aramanıza uygun kanal bulunamadı.");
         }
