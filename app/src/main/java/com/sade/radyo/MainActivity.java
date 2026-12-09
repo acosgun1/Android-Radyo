@@ -775,16 +775,38 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         }
     }
 
-    /** Samsung'da ekran kapaliyken kesilmemesi icin bir kez pil izni iste. */
-    private void askBatteryOnce() {
-        if (settings.getBoolean("battery_asked", false)) return;
-        settings.edit().putBoolean("battery_asked", true).apply();
+    private boolean batteryUnrestricted() {
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-        if (pm != null && pm.isIgnoringBatteryOptimizations(getPackageName())) return;
+        return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+    }
+
+    /** Pil tasarrufu ayar ekranini acar. */
+    private void openBatterySettings() {
         try {
             startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
                     Uri.parse("package:" + getPackageName())));
-        } catch (Exception ignored) { }
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            } catch (Exception ignored) { }
+        }
+    }
+
+    /** Ilk kanal calarken, ayar ekranina gitmeden once kisa aciklama gosterir. */
+    private void askBatteryOnce() {
+        if (settings.getBoolean("battery_asked", false) || batteryUnrestricted() || isFinishing()) return;
+        settings.edit().putBoolean("battery_asked", true).apply();
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("🔋 Pil tasarrufu")
+                .setMessage("Arka planda kesintisiz oynatma için pil tasarrufunun uygulama özelinde kapatılması gerekmektedir.")
+                .setCancelable(false)
+                .setPositiveButton("Ayarları Aç", (d, w) -> openBatterySettings())
+                .setNegativeButton("Şimdilik Atla", (d, w) ->
+                        new androidx.appcompat.app.AlertDialog.Builder(this)
+                                .setMessage("İlgili menüye Ayarlar sekmesinden ulaşabilirsiniz.")
+                                .setPositiveButton("Tamam", null)
+                                .show())
+                .show();
     }
 
     // ================= Ayarlar =================
@@ -808,6 +830,14 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             });
         }
         renderSleep();
+
+        findViewById(R.id.batteryRow).setOnClickListener(v -> {
+            if (batteryUnrestricted()) {
+                Toast.makeText(this, "Pil tasarrufu bu uygulama için zaten kapalı ✓", Toast.LENGTH_SHORT).show();
+            } else {
+                openBatterySettings();
+            }
+        });
 
         findViewById(R.id.resetFavs).setOnClickListener(v -> {
             favorites.clear();
