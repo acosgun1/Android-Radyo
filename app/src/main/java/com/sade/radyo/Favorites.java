@@ -43,6 +43,15 @@ public class Favorites {
         return added;
     }
 
+    public void move(int from, int to) {
+        List<Station> l = new ArrayList<>(map.values());
+        if (from < 0 || to < 0 || from >= l.size() || to >= l.size()) return;
+        l.add(to, l.remove(from));
+        map.clear();
+        for (Station s : l) map.put(s.id, s);
+        save();
+    }
+
     public void clear() {
         map.clear();
         save();

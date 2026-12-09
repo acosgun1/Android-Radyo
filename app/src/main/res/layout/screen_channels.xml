@@ -7,6 +7,14 @@
     <LinearLayout style="@style/TopBar">
         <TextView style="@style/TopTitle" android:text="📻 Online Radyolar" />
         <TextView
+            android:id="@+id/countryBtn"
+            style="@style/Badge"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_badge_gray"
+            android:text="🇹🇷 ▾"
+            android:textColor="#F5F5F5"
+            android:textSize="13sp" />
+        <TextView
             android:id="@+id/countBadge"
             style="@style/Badge"
             android:background="@drawable/bg_badge_orange"

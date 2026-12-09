@@ -37,6 +37,7 @@ import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.Player;
 import androidx.media3.session.MediaController;
 import androidx.media3.session.SessionToken;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -82,7 +83,10 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private ProgressBar progress;
     private RecyclerView list;
     // Favoriler
-    private LinearLayout favRows;
+    private RecyclerView favRows;
+    private FavAdapter favAdapter;
+    private TextView countryBtn;
+    private String country = "TR";
     private View favScroll, favEmpty;
     private TextView favCount;
     // Oynatiliyor
@@ -147,7 +151,8 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
 
-        allStations = repo.loadCached();
+        country = settings.getString("country", "TR");
+        allStations = repo.loadCached(country);
         refreshChannels();
         loadStations(allStations.isEmpty());
         show(SCR_CHANNELS);
@@ -281,6 +286,10 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             public void afterTextChanged(Editable e) { refreshChannels(); }
         });
 
+        countryBtn = findViewById(R.id.countryBtn);
+        countryBtn.setOnClickListener(v -> showCountryDialog());
+        renderCountry();
+
         LinearLayout chipRow = findViewById(R.id.chips);
         for (int i = 0; i < CATS.length; i++) {
             TextView chip = new TextView(this);
@@ -314,7 +323,43 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         }
     }
 
+    private void renderCountry() {
+        countryBtn.setText(Countries.flag(country) + " ▾");
+    }
+
+    private void showCountryDialog() {
+        String[] names = new String[Countries.LIST.length];
+        int checked = 0;
+        for (int i = 0; i < names.length; i++) {
+            names[i] = Countries.flag(Countries.LIST[i][0]) + "  " + Countries.LIST[i][1];
+            if (Countries.LIST[i][0].equals(country)) checked = i;
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Ülke seçin")
+                .setSingleChoiceItems(names, checked, (d, which) -> {
+                    d.dismiss();
+                    setCountry(Countries.LIST[which][0]);
+                })
+                .setNegativeButton("Vazgeç", null)
+                .show();
+    }
+
+    private void setCountry(String cc) {
+        if (cc.equals(country)) return;
+        country = cc;
+        settings.edit().putString("country", cc).apply();
+        renderCountry();
+        activeCat = "Tümü";
+        renderChips();
+        search.setText("");
+        allStations = repo.loadCached(cc);
+        refreshChannels();
+        list.scrollToPosition(0);
+        loadStations(allStations.isEmpty());
+    }
+
     private void loadStations(boolean showSpinner) {
+        final String cc = country;
         if (showSpinner) {
             progress.setVisibility(View.VISIBLE);
             emptyText.setVisibility(View.GONE);
@@ -322,11 +367,12 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         io.execute(() -> {
             List<Station> fresh = null;
             try {
-                fresh = repo.fetch();
+                fresh = repo.fetch(cc);
             } catch (Exception ignored) { }
             final List<Station> result = fresh;
             main.post(() -> {
                 progress.setVisibility(View.GONE);
+                if (!cc.equals(country)) return; // bu arada ulke degisti
                 if (result != null) allStations = result;
                 else if (allStations.isEmpty())
                     Toast.makeText(this, "Kanal listesi alınamadı. İnternet bağlantınızı kontrol edin.",
@@ -377,45 +423,72 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         favScroll = findViewById(R.id.favScroll);
         favEmpty = findViewById(R.id.favEmpty);
         favCount = findViewById(R.id.favCount);
+
+        favAdapter = new FavAdapter(new FavAdapter.Listener() {
+            @Override
+            public void onPlay(Station s, List<Station> all) {
+                play(s, all);
+                show(SCR_PLAYER);
+            }
+
+            @Override
+            public void onRemove(Station s) {
+                favorites.toggle(s);
+                renderFavorites();
+                adapter.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onMoved(int from, int to) {
+                favorites.move(from, to);
+            }
+        });
+        favRows.setLayoutManager(new LinearLayoutManager(this));
+        favRows.setAdapter(favAdapter);
+
+        new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
+            private int dragFrom = -1, dragTo = -1;
+
+            @Override
+            public boolean onMove(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder vh,
+                                  @NonNull RecyclerView.ViewHolder target) {
+                int from = vh.getBindingAdapterPosition(), to = target.getBindingAdapterPosition();
+                if (dragFrom < 0) dragFrom = from;
+                dragTo = to;
+                favAdapter.move(from, to);
+                return true;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder vh, int dir) { }
+
+            @Override
+            public void onSelectedChanged(RecyclerView.ViewHolder vh, int state) {
+                super.onSelectedChanged(vh, state);
+                if (state == ItemTouchHelper.ACTION_STATE_DRAG && vh != null) {
+                    vh.itemView.animate().scaleX(1.03f).scaleY(1.03f).alpha(0.9f).setDuration(120).start();
+                    vh.itemView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+                }
+            }
+
+            @Override
+            public void clearView(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder vh) {
+                super.clearView(rv, vh);
+                vh.itemView.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(120).start();
+                if (dragFrom >= 0 && dragTo >= 0 && dragFrom != dragTo) favAdapter.commit(dragFrom, dragTo);
+                dragFrom = dragTo = -1;
+            }
+        }).attachToRecyclerView(favRows);
     }
 
     private void renderFavorites() {
         List<Station> favs = favorites.all();
         favCount.setText(favs.size() + " Kayıtlı");
-        favRows.removeAllViews();
         favScroll.setVisibility(favs.isEmpty() ? View.GONE : View.VISIBLE);
         favEmpty.setVisibility(favs.isEmpty() ? View.VISIBLE : View.GONE);
-
-        LayoutInflater inf = LayoutInflater.from(this);
         String currentId = currentPlayingId();
         favRenderedId = currentId;
-        for (Station s : favs) {
-            View row = inf.inflate(R.layout.item_fav, favRows, false);
-            boolean playing = s.id.equals(currentId);
-            GradientDrawable inner = playing
-                    ? Ui.innerCard(this, 0x26BB86FC, 0xFF1E1E1E, 0xFF2E263D)
-                    : Ui.innerCard(this, 0xFF1E1E1E, 0xFF1E1E1E, 0xFF2E263D);
-            row.setBackground(Ui.leftBorderCard(this, playing ? 0xFF00E676 : 0xFFBB86FC, inner, 12));
-
-            TextView icon = row.findViewById(R.id.icon);
-            icon.setText(s.icon());
-            icon.setBackground(Ui.box(this, 0x26BB86FC, 10, 0, 0));
-            ((TextView) row.findViewById(R.id.name)).setText(s.name);
-            TextView tag = row.findViewById(R.id.tag);
-            tag.setText(playing ? "● Şu An Çalıyor • " + s.tagText() : s.tagText());
-            tag.setTextColor(playing ? 0xFF00E676 : 0xFF9E9E9E);
-
-            row.setOnClickListener(v -> {
-                play(s, favorites.all());
-                show(SCR_PLAYER);
-            });
-            row.findViewById(R.id.remove).setOnClickListener(v -> {
-                favorites.toggle(s);
-                renderFavorites();
-                adapter.notifyDataSetChanged();
-            });
-            favRows.addView(row);
-        }
+        favAdapter.setItems(favs, currentId);
     }
 
     // ================= Oynatiliyor =================

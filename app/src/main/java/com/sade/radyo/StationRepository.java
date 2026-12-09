@@ -30,7 +30,7 @@ public class StationRepository {
             "https://all.api.radio-browser.info"
     };
     private static final String PATH =
-            "/json/stations/search?countrycode=TR&hidebroken=true&order=clickcount&reverse=true&limit=600";
+            "/json/stations/search?hidebroken=true&order=clickcount&reverse=true&limit=600&countrycode=";
 
     private final SharedPreferences prefs;
 
@@ -38,23 +38,23 @@ public class StationRepository {
         prefs = ctx.getSharedPreferences("stations", Context.MODE_PRIVATE);
     }
 
-    public List<Station> loadCached() {
+    public List<Station> loadCached(String cc) {
         List<Station> list = new ArrayList<>();
         try {
-            JSONArray arr = new JSONArray(prefs.getString("list2", "[]"));
+            JSONArray arr = new JSONArray(prefs.getString("list2_" + cc, "[]"));
             for (int i = 0; i < arr.length(); i++) list.add(Station.fromJson(arr.getJSONObject(i)));
         } catch (Exception ignored) { }
         return list;
     }
 
     /** Ag uzerinden ceker (arka plan thread'inde cagirin). */
-    public List<Station> fetch() throws Exception {
+    public List<Station> fetch(String cc) throws Exception {
         Exception last = null;
         for (String server : SERVERS) {
             try {
-                List<Station> list = parse(download(server + PATH));
+                List<Station> list = parse(download(server + PATH + cc));
                 if (!list.isEmpty()) {
-                    save(list);
+                    save(cc, list);
                     return list;
                 }
             } catch (Exception e) {
@@ -102,11 +102,11 @@ public class StationRepository {
         return list;
     }
 
-    private void save(List<Station> list) {
+    private void save(String cc, List<Station> list) {
         try {
             JSONArray arr = new JSONArray();
             for (Station s : list) arr.put(s.toJson());
-            prefs.edit().putString("list2", arr.toString()).apply();
+            prefs.edit().putString("list2_" + cc, arr.toString()).apply();
         } catch (Exception ignored) { }
     }
 }
