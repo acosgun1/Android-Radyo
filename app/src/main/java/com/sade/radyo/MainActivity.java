@@ -698,8 +698,9 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
 
     private void renderFavButton() {
         boolean fav = current != null && favorites.contains(current);
-        ((android.widget.ImageView) favBtn).setImageTintList(
-                android.content.res.ColorStateList.valueOf(fav ? Ui.a(this, "cFav") : Ui.a(this, "cFavOff")));
+        android.widget.ImageView fb = (android.widget.ImageView) favBtn;
+        fb.setImageResource(fav ? R.drawable.w_ic_star : R.drawable.w_ic_star_off);
+        fb.setImageTintList(android.content.res.ColorStateList.valueOf(fav ? Ui.a(this, "cFav") : Ui.a(this, "cBtnText")));
     }
 
 
