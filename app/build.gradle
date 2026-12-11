@@ -10,15 +10,13 @@ android {
         applicationId "com.sade.radyo"
         minSdk 24
         targetSdk 34
-        versionCode 17
-        versionName "2.0-beta3"
+        versionCode 18
+        versionName "2.0"
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            // Beta ayri uygulama olarak kurulur (ana surumun ustune yazmaz). main'e alirken kaldirilacak.
-            applicationIdSuffix '.winamp'
             // Kolay kurulum icin release de debug anahtariyla imzalanir
             signingConfig signingConfigs.debug
         }
