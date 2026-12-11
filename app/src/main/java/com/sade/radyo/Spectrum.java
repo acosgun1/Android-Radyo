@@ -10,7 +10,7 @@ import android.view.View;
 import java.util.Random;
 
 /** Winamp temasi: sahte spektrum cubugu (yayindan analiz yapmaz). */
-class Spectrum extends View {
+public class Spectrum extends View {
     private static final int BARS = 14;
     private final float[] h = new float[BARS], target = new float[BARS];
     private final Paint paint = new Paint();

@@ -9,6 +9,7 @@ public class App extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        CrashLog.install(this);
         applyTheme(getSharedPreferences("settings", Context.MODE_PRIVATE).getString("theme", "system"));
     }
 

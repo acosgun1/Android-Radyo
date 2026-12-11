@@ -227,6 +227,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             show(SCR_CHANNELS);
         }
         settings.registerOnSharedPreferenceChangeListener(settingsListener);
+        main.post(() -> { if (CrashLog.read(this) != null && !isFinishing()) showCrashReport(true); });
     }
 
     /** Yatay modda durum ve gezinme cubuklarini gizler (kaydirinca gecici gorunur). */
@@ -1210,6 +1211,46 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         b.show();
     }
 
+    // ================= Hata kaydi =================
+
+    private void showCrashReport(boolean automatic) {
+        final String log = CrashLog.read(this);
+        if (log == null) {
+            Toast.makeText(this, "Kayıtlı hata yok", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        boolean wasWinamp = settings.getBoolean("winamp_crashed", false);
+        if (wasWinamp) settings.edit().remove("winamp_crashed").apply();
+        TextView t = new TextView(this);
+        t.setText(log);
+        t.setTextSize(11);
+        t.setTypeface(Typeface.MONOSPACE);
+        t.setTextIsSelectable(true);
+        t.setTextColor(c(R.color.text));
+        int pad = Ui.dp(this, 16);
+        t.setPadding(pad, pad, pad, pad);
+        ScrollView sv = new ScrollView(this);
+        sv.addView(t);
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(automatic ? "Uygulama önceki seferde çöktü" : "Hata kaydı")
+                .setMessage(wasWinamp ? "Winamp teması açılırken hata oldu; tema Sistem'e döndürüldü." : null)
+                .setView(sv)
+                .setPositiveButton("Kopyala", (d, w) -> {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Sade Radyo hata", log));
+                    Toast.makeText(this, "Hata kaydı kopyalandı", Toast.LENGTH_SHORT).show();
+                })
+                .setNeutralButton("Paylaş", (d, w) -> {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_SUBJECT, "Sade Radyo hata kaydı");
+                    send.putExtra(Intent.EXTRA_TEXT, log);
+                    startActivity(Intent.createChooser(send, "Hata kaydını paylaş"));
+                })
+                .setNegativeButton("Sil ve kapat", (d, w) -> CrashLog.clear(this))
+                .show();
+    }
+
     // ================= Hakkinda =================
 
     private static final String CONTACT_EMAIL = "abdullahcosgun@live.com";
@@ -1321,6 +1362,13 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             box.addView(row);
         }
 
+        if (CrashLog.read(this) != null) {
+            TextView crash = aboutText("🐞 Hata kaydını göster", 14, c(R.color.o2), true);
+            crash.setPadding(0, Ui.dp(this, 12), 0, 0);
+            crash.setOnClickListener(v -> showCrashReport(false));
+            box.addView(crash);
+        }
+
         TextView h2 = aboutText("İLETİŞİM", 11, c(R.color.o2), true);
         h2.setLetterSpacing(0.055f);
         h2.setPadding(0, Ui.dp(this, 16), 0, Ui.dp(this, 4));
@@ -1350,7 +1398,8 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private void sendMail() {
         String ver = diagnostics().get("Sürüm");
         String body = "\n\n\n— — —\nCihaz ve uygulama bilgileri (sorunu bulmamıza yardımcı olur, lütfen silmeyin):\n"
-                + diagnosticsText();
+                + diagnosticsText()
+                + (CrashLog.read(this) != null ? "\nSon hata kaydı:\n" + CrashLog.read(this) : "");
         Intent mail = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"));
         mail.putExtra(Intent.EXTRA_EMAIL, new String[]{CONTACT_EMAIL});
         mail.putExtra(Intent.EXTRA_SUBJECT, "Sade Radyo geri bildirimi (v" + ver + ")");
