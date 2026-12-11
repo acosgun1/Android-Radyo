@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
+    android:background="?attr/c_bg"
     android:orientation="vertical">
 
     <FrameLayout
@@ -23,7 +23,7 @@
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="@dimen/nav_height"
-        android:background="@color/bar"
+        android:background="?attr/c_bar"
         android:gravity="center_vertical"
         android:orientation="horizontal" />
 </LinearLayout>

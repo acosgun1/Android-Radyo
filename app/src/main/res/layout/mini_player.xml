@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/text"
+            android:textColor="?attr/c_text"
             android:textSize="15sp"
             android:textStyle="bold" />
         <TextView
@@ -56,7 +56,7 @@
             android:layout_marginTop="1dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/t9e"
+            android:textColor="?attr/c_t9e"
             android:textSize="12sp" />
     </LinearLayout>
 

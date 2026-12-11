@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private static final String[] CAT_LABELS = {"Tümü", "Pop", "Rock", "Türkü", "Slow & Caz"};
 
     private int c(int res) {
-        return ContextCompat.getColor(this, res);
+        return Ui.c(this, res);
     }
 
     private StationRepository repo;
@@ -104,8 +104,9 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private final TextView[] navLabels = new TextView[4];
     private final TextView[] chips = new TextView[CATS.length];
     private TextView[] sleepPills;
-    private TextView[] themePills;
-    private static final String[] THEME_MODES = {"system", "dark", "light"};
+    private TextView themeDropdown;
+    private static final String[] THEME_MODES = {"system", "light", "dark", "winamp"};
+    private static final String[] THEME_LABELS = {"🌗 Sistem", "☀️ Açık", "🌙 Koyu", "🎛️ Winamp"};
     private static final int[] SLEEP_MINUTES = {0, 15, 30, 60};
 
     // Kanallar
@@ -164,6 +165,8 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        if ("winamp".equals(getSharedPreferences("settings", MODE_PRIVATE).getString("theme", "system")))
+            setTheme(R.style.Theme_Radyo_Winamp);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         twoPane = getResources().getBoolean(R.bool.two_pane);
@@ -1229,15 +1232,22 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         bindSwitch(R.id.swReconnect, "reconnect", true);
         bindSwitch(R.id.swAutoplay, "autoplay", false);
 
-        themePills = new TextView[]{findViewById(R.id.themeSystem), findViewById(R.id.themeDark), findViewById(R.id.themeLight)};
-        for (int i = 0; i < themePills.length; i++) {
-            final String mode = THEME_MODES[i];
-            themePills[i].setOnClickListener(v -> {
+        themeDropdown = findViewById(R.id.themeDropdown);
+        themeDropdown.setOnClickListener(v -> {
+            android.widget.PopupMenu pm = new android.widget.PopupMenu(this, themeDropdown);
+            for (int i = 0; i < THEME_LABELS.length; i++) pm.getMenu().add(0, i, i, THEME_LABELS[i]);
+            pm.setOnMenuItemClickListener(it -> {
+                String mode = THEME_MODES[it.getItemId()];
+                String old = settings.getString("theme", "system");
+                if (mode.equals(old)) return true;
                 settings.edit().putString("theme", mode).apply();
-                renderTheme(); // ekran yeniden olusmasa bile secim hemen gorunsun
-                App.applyTheme(mode); // gerekirse ekran yeniden olusturulur, sekme korunur
+                renderTheme();
+                App.applyTheme(mode);
+                if ("winamp".equals(mode) || "winamp".equals(old)) recreate();
+                return true;
             });
-        }
+            pm.show();
+        });
         renderTheme();
 
         sleepPills = new TextView[]{
@@ -1284,15 +1294,14 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     }
 
     private void renderTheme() {
+        if (themeDropdown == null) return;
         String cur = settings.getString("theme", "system");
-        for (int i = 0; i < themePills.length; i++) {
-            boolean on = THEME_MODES[i].equals(cur);
-            themePills[i].setBackground(on
-                    ? Ui.box(this, 0x33BB86FC, 10, 1, c(R.color.purple))
-                    : Ui.box(this, c(R.color.box), 10, 1, c(R.color.stroke2)));
-            themePills[i].setTextColor(on ? c(R.color.purple_text) : c(R.color.tbb));
-            themePills[i].setTypeface(on ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-        }
+        int idx = 0;
+        for (int i = 0; i < THEME_MODES.length; i++) if (THEME_MODES[i].equals(cur)) idx = i;
+        themeDropdown.setText(THEME_LABELS[idx] + "   ▾");
+        themeDropdown.setTextColor(c(R.color.text));
+        themeDropdown.setTypeface(Typeface.DEFAULT_BOLD);
+        themeDropdown.setBackground(Ui.box(this, c(R.color.box), 10, 1, c(R.color.stroke2)));
     }
 
     private void renderSleep() {

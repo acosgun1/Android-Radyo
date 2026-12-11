@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="c_accent" format="color|reference" />
+    <attr name="c_orange" format="color|reference" />
+    <attr name="c_white" format="color|reference" />
+    <attr name="c_bg" format="color|reference" />
+    <attr name="c_bar" format="color|reference" />
+    <attr name="c_card" format="color|reference" />
+    <attr name="c_line" format="color|reference" />
+    <attr name="c_line2" format="color|reference" />
+    <attr name="c_box" format="color|reference" />
+    <attr name="c_stroke" format="color|reference" />
+    <attr name="c_stroke2" format="color|reference" />
+    <attr name="c_stroke3" format="color|reference" />
+    <attr name="c_text" format="color|reference" />
+    <attr name="c_t9e" format="color|reference" />
+    <attr name="c_t88" format="color|reference" />
+    <attr name="c_tb0" format="color|reference" />
+    <attr name="c_taa" format="color|reference" />
+    <attr name="c_tbb" format="color|reference" />
+    <attr name="c_tcc" format="color|reference" />
+    <attr name="c_t77" format="color|reference" />
+    <attr name="c_hint" format="color|reference" />
+    <attr name="c_star_off" format="color|reference" />
+    <attr name="c_o2" format="color|reference" />
+    <attr name="c_o3" format="color|reference" />
+    <attr name="c_purple" format="color|reference" />
+    <attr name="c_purple_text" format="color|reference" />
+    <attr name="c_green" format="color|reference" />
+    <attr name="c_amber" format="color|reference" />
+    <attr name="c_star" format="color|reference" />
+    <attr name="c_rds_bg" format="color|reference" />
+    <attr name="c_rds_stroke" format="color|reference" />
+    <attr name="c_info_bg" format="color|reference" />
+    <attr name="c_fav_border" format="color|reference" />
+    <attr name="c_disc1" format="color|reference" />
+    <attr name="c_disc2" format="color|reference" />
+    <attr name="c_btn_off" format="color|reference" />
+    <attr name="c_track_off" format="color|reference" />
+</resources>

@@ -19,6 +19,14 @@ final class Ui {
     private Ui() { }
 
     static int c(Context ctx, int res) {
+        try {
+            String n = ctx.getResources().getResourceEntryName(res);
+            int attr = ctx.getResources().getIdentifier("c_" + n, "attr", ctx.getPackageName());
+            android.util.TypedValue tv = new android.util.TypedValue();
+            if (attr != 0 && ctx.getTheme().resolveAttribute(attr, tv, true)
+                    && tv.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT
+                    && tv.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) return tv.data;
+        } catch (Exception ignored) { }
         return androidx.core.content.ContextCompat.getColor(ctx, res);
     }
 

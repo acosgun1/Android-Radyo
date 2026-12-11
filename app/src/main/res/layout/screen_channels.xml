@@ -12,14 +12,14 @@
             android:layout_marginEnd="8dp"
             android:background="@drawable/bg_badge_gray"
             android:text="🇹🇷 ▾"
-            android:textColor="@color/text"
+            android:textColor="?attr/c_text"
             android:textSize="13sp" />
         <TextView
             android:id="@+id/countBadge"
             style="@style/Badge"
             android:background="@drawable/bg_badge_orange"
             android:text="0 Kanal"
-            android:textColor="@color/o2"
+            android:textColor="?attr/c_o2"
             android:textStyle="bold" />
     </LinearLayout>
     <View style="@style/Divider" />
@@ -41,8 +41,8 @@
         android:paddingTop="10dp"
         android:paddingEnd="12dp"
         android:paddingBottom="10dp"
-        android:textColor="@color/text"
-        android:textColorHint="@color/hint"
+        android:textColor="?attr/c_text"
+        android:textColorHint="?attr/c_hint"
         android:textCursorDrawable="@null"
         android:textSize="13sp" />
 
@@ -82,7 +82,7 @@
             android:layout_gravity="center"
             android:gravity="center"
             android:padding="24dp"
-            android:textColor="@color/t88"
+            android:textColor="?attr/c_t88"
             android:textSize="12sp"
             android:visibility="gone" />
         <ProgressBar

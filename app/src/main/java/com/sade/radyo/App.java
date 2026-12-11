@@ -12,9 +12,9 @@ public class App extends Application {
         applyTheme(getSharedPreferences("settings", Context.MODE_PRIVATE).getString("theme", "system"));
     }
 
-    /** "system" | "dark" | "light" */
+    /** "system" | "dark" | "light" | "winamp" */
     static void applyTheme(String mode) {
-        AppCompatDelegate.setDefaultNightMode("dark".equals(mode) ? AppCompatDelegate.MODE_NIGHT_YES
+        AppCompatDelegate.setDefaultNightMode(("dark".equals(mode) || "winamp".equals(mode)) ? AppCompatDelegate.MODE_NIGHT_YES
                 : "light".equals(mode) ? AppCompatDelegate.MODE_NIGHT_NO
                 : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
     }

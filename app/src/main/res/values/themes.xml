@@ -1,19 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Radyo" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/accent</item>
+        <item name="colorPrimary">?attr/c_accent</item>
         <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorAccent">@color/accent</item>
-        <item name="colorControlActivated">@color/accent</item>
-        <item name="android:windowBackground">@color/bg</item>
-        <item name="android:statusBarColor">@color/bar</item>
-        <item name="android:navigationBarColor">@color/bar</item>
-        <item name="android:textColorPrimary">@color/text</item>
+        <item name="colorAccent">?attr/c_accent</item>
+        <item name="colorControlActivated">?attr/c_accent</item>
+        <item name="android:windowBackground">?attr/c_bg</item>
+        <item name="android:statusBarColor">?attr/c_bar</item>
+        <item name="android:navigationBarColor">?attr/c_bar</item>
+        <item name="android:textColorPrimary">?attr/c_text</item>
+        <item name="c_accent">@color/accent</item>
+        <item name="c_orange">@color/orange</item>
+        <item name="c_white">@color/white</item>
+        <item name="c_bg">@color/bg</item>
+        <item name="c_bar">@color/bar</item>
+        <item name="c_card">@color/card</item>
+        <item name="c_line">@color/line</item>
+        <item name="c_line2">@color/line2</item>
+        <item name="c_box">@color/box</item>
+        <item name="c_stroke">@color/stroke</item>
+        <item name="c_stroke2">@color/stroke2</item>
+        <item name="c_stroke3">@color/stroke3</item>
+        <item name="c_text">@color/text</item>
+        <item name="c_t9e">@color/t9e</item>
+        <item name="c_t88">@color/t88</item>
+        <item name="c_tb0">@color/tb0</item>
+        <item name="c_taa">@color/taa</item>
+        <item name="c_tbb">@color/tbb</item>
+        <item name="c_tcc">@color/tcc</item>
+        <item name="c_t77">@color/t77</item>
+        <item name="c_hint">@color/hint</item>
+        <item name="c_star_off">@color/star_off</item>
+        <item name="c_o2">@color/o2</item>
+        <item name="c_o3">@color/o3</item>
+        <item name="c_purple">@color/purple</item>
+        <item name="c_purple_text">@color/purple_text</item>
+        <item name="c_green">@color/green</item>
+        <item name="c_amber">@color/amber</item>
+        <item name="c_star">@color/star</item>
+        <item name="c_rds_bg">@color/rds_bg</item>
+        <item name="c_rds_stroke">@color/rds_stroke</item>
+        <item name="c_info_bg">@color/info_bg</item>
+        <item name="c_fav_border">@color/fav_border</item>
+        <item name="c_disc1">@color/disc1</item>
+        <item name="c_disc2">@color/disc2</item>
+        <item name="c_btn_off">@color/btn_off</item>
+        <item name="c_track_off">@color/track_off</item>
+    </style>
+    <style name="Theme.Radyo.Winamp" parent="Theme.Radyo">
+        <item name="c_accent">#2DFF3A</item>
+        <item name="c_orange">#2DFF3A</item>
+        <item name="c_white">#FFFFFF</item>
+        <item name="c_bg">#0B0D12</item>
+        <item name="c_bar">#2B303D</item>
+        <item name="c_card">#000000</item>
+        <item name="c_line">#151820</item>
+        <item name="c_line2">#1B1F2A</item>
+        <item name="c_box">#11141B</item>
+        <item name="c_stroke">#4A5163</item>
+        <item name="c_stroke2">#5D667C</item>
+        <item name="c_stroke3">#7B8397</item>
+        <item name="c_text">#2DFF3A</item>
+        <item name="c_t9e">#29C934</item>
+        <item name="c_t88">#1F9E2A</item>
+        <item name="c_tb0">#7BE384</item>
+        <item name="c_taa">#6BD474</item>
+        <item name="c_tbb">#8BEB93</item>
+        <item name="c_tcc">#A6F5AC</item>
+        <item name="c_t77">#17802A</item>
+        <item name="c_hint">#17802A</item>
+        <item name="c_star_off">#3A4153</item>
+        <item name="c_o2">#2DFF3A</item>
+        <item name="c_o3">#7CFF84</item>
+        <item name="c_purple">#FFD02D</item>
+        <item name="c_purple_text">#FFE98A</item>
+        <item name="c_green">#2DFF3A</item>
+        <item name="c_amber">#FFD02D</item>
+        <item name="c_star">#FFD02D</item>
+        <item name="c_rds_bg">#0A1A0D</item>
+        <item name="c_rds_stroke">#1FB02A</item>
+        <item name="c_info_bg">#05080A</item>
+        <item name="c_fav_border">#4A5163</item>
+        <item name="c_disc1">#2B303D</item>
+        <item name="c_disc2">#0B0D12</item>
+        <item name="c_btn_off">#2B303D</item>
+        <item name="c_track_off">#151820</item>
     </style>
     <style name="TopBar">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">@color/bar</item>
+        <item name="android:background">?attr/c_bar</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:paddingStart">16dp</item>
@@ -25,7 +101,7 @@
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:textColor">@color/text</item>
+        <item name="android:textColor">?attr/c_text</item>
         <item name="android:textSize">17sp</item>
         <item name="android:textStyle">bold</item>
     </style>
@@ -41,13 +117,13 @@
     <style name="Divider">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
-        <item name="android:background">@color/line</item>
+        <item name="android:background">?attr/c_line</item>
     </style>
     <style name="SectionTitle">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:paddingStart">4dp</item>
-        <item name="android:textColor">@color/o2</item>
+        <item name="android:textColor">?attr/c_o2</item>
         <item name="android:textSize">11sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textAllCaps">true</item>
@@ -56,7 +132,7 @@
     <style name="SettingName">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@color/text</item>
+        <item name="android:textColor">?attr/c_text</item>
         <item name="android:textSize">13sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
@@ -64,7 +140,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">2dp</item>
-        <item name="android:textColor">@color/t88</item>
+        <item name="android:textColor">?attr/c_t88</item>
         <item name="android:textSize">11sp</item>
     </style>
     <style name="Pill">
