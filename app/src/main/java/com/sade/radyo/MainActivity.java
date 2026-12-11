@@ -113,6 +113,12 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private Station pendingStation;
     private List<Station> playContext = new ArrayList<>();
     private boolean autoplayChecked = false;
+    private boolean twoPane;
+    private View miniPlayer;
+    private TextView miniName, miniStatus, miniPlay, miniIcon;
+    private android.widget.ImageView miniLogo;
+    private String miniLogoId = "";
+    private int lastGlowW = 0;
     private String favRenderedId;
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -134,6 +140,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        twoPane = getResources().getBoolean(R.bool.two_pane);
         setVolumeControlStream(AudioManager.STREAM_MUSIC); // ses tuslari sistem medya sesini ayarlar
         boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
@@ -155,6 +162,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         setupChannels();
         setupFavorites();
         setupPlayer();
+        setupMini();
         setupSettings();
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -178,7 +186,8 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             activeCat = savedInstanceState.getString("cat", "Tümü");
             renderChips();
             search.setText(savedInstanceState.getString("query", ""));
-            show(savedInstanceState.getInt("screen", SCR_CHANNELS));
+            int sc = savedInstanceState.getInt("screen", SCR_CHANNELS);
+            show(twoPane && sc == SCR_PLAYER ? SCR_CHANNELS : sc);
         } else {
             show(SCR_CHANNELS);
         }
@@ -256,11 +265,16 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
 
     private void buildBottomNav() {
         LinearLayout nav = findViewById(R.id.bottomNav);
-        for (int i = 0; i < 4; i++) {
+        boolean vertical = nav.getOrientation() == LinearLayout.VERTICAL;
+        int[] order = twoPane ? new int[]{SCR_CHANNELS, SCR_FAVS, SCR_SETTINGS}
+                : new int[]{SCR_CHANNELS, SCR_FAVS, SCR_PLAYER, SCR_SETTINGS};
+        for (int i : order) {
             LinearLayout item = new LinearLayout(this);
             item.setOrientation(LinearLayout.VERTICAL);
             item.setGravity(Gravity.CENTER);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
+            LinearLayout.LayoutParams lp = vertical
+                    ? new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 76))
+                    : new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
             item.setLayoutParams(lp);
 
             TextView icon = new TextView(this);
@@ -294,9 +308,15 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     }
 
     private void show(int index) {
+        if (twoPane && index == SCR_PLAYER) { // oynatici paneli zaten hep gorunur
+            renderPlayer();
+            return;
+        }
         screen = index;
         for (int i = 0; i < 4; i++) {
-            screens[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
+            boolean visible = i == index || (twoPane && i == SCR_PLAYER);
+            screens[i].setVisibility(visible ? View.VISIBLE : View.GONE);
+            if (navLabels[i] == null) continue;
             boolean active = i == index;
             int color = c(NAV_COLORS[index]);
             navLabels[i].setTextColor(active ? color : c(R.color.t88));
@@ -308,6 +328,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         if (index == SCR_PLAYER) renderPlayer();
         if (index == SCR_SETTINGS) renderSleep();
         if (index != SCR_CHANNELS) hideKeyboard();
+        renderMini();
     }
 
     private void hideKeyboard() {
@@ -611,7 +632,14 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         playBtn = findViewById(R.id.playBtn);
         favBtn = findViewById(R.id.favBtn);
 
-        discGlow.setBackground(glowDrawable());
+        discGlow.setBackground(glowDrawable(Ui.dp(this, 97)));
+        discGlow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or2, ob) -> {
+            int w = r - l;
+            if (w > 0 && w != lastGlowW) {
+                lastGlowW = w;
+                v.setBackground(glowDrawable(w / 2f));
+            }
+        });
         if (Build.VERSION.SDK_INT >= 28) {
             playBtn.setOutlineSpotShadowColor(0xFFFF5722);
             playBtn.setOutlineAmbientShadowColor(0xFFFF5722);
@@ -630,11 +658,11 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         renderPlayer();
     }
 
-    private GradientDrawable glowDrawable() {
+    private GradientDrawable glowDrawable(float radius) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
         g.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        g.setGradientRadius(Ui.dp(this, 97));
+        g.setGradientRadius(radius);
         if (Build.VERSION.SDK_INT >= 29) {
             g.setColors(new int[]{0x4DFF5722, 0x4DFF5722, 0x00FF5722}, new float[]{0f, 0.71f, 1f});
         } else {
@@ -647,7 +675,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.OVAL);
         d.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        d.setGradientRadius(Ui.dp(this, 97.6f));
+        d.setGradientRadius(disc.getWidth() > 0 ? disc.getWidth() / 2f * 1.414f : Ui.dp(this, 97.6f));
         d.setColors(new int[]{c(R.color.disc1), c(R.color.disc2)});
         d.setStroke(Ui.dp(this, 3), active ? 0xFFFF5722 : c(R.color.stroke3));
         return d;
@@ -720,18 +748,68 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             liveStatus.setTextColor(c(R.color.amber));
         }
 
-        String song = null;
-        if (hasItem && controller.isPlaying()) {
-            CharSequence t = controller.getMediaMetadata().title;
-            if (t != null && current != null && !t.toString().trim().isEmpty()
-                    && !t.toString().equals(current.name)) song = t.toString();
-        }
+        String song = hasItem && controller.isPlaying() ? songTitle() : null;
         stTrack.setText("🎶 " + (song != null ? song : (buffering ? "Yayına bağlanılıyor…" : "Canlı yayın")));
+        miniLine = song != null ? "🎶 " + song
+                : buffering ? "Bağlanıyor…" : wantsPlay ? "Canlı yayın" : "Durduruldu";
+        miniWants = wantsPlay;
 
         String id = currentPlayingId();
         adapter.setCurrentId(id);
         boolean changed = id == null ? favRenderedId != null : !id.equals(favRenderedId);
         if (screen == SCR_FAVS && changed) renderFavorites();
+        renderMini();
+    }
+
+    /** Kanalin yayina gomdugu (ICY) sarki bilgisi; bos, URL ya da kanal adiysa null. */
+    private String songTitle() {
+        if (controller == null || controller.getMediaItemCount() == 0) return null;
+        CharSequence t = controller.getMediaMetadata().title;
+        if (t == null) return null;
+        String s = t.toString().replaceAll("\\s+", " ").trim();
+        if (s.isEmpty() || s.equals("-") || s.equals("–")) return null;
+        if (current != null && s.equalsIgnoreCase(current.name)) return null;
+        String low = s.toLowerCase(TR);
+        if (low.startsWith("http") || low.contains("www.") || low.contains(".com")) return null;
+        return s;
+    }
+
+    // ---- Mini oynatici (telefon dikey) ----
+
+    private String miniLine = "";
+    private boolean miniWants = false;
+
+    private void setupMini() {
+        miniPlayer = findViewById(R.id.miniPlayer);
+        if (miniPlayer == null) return; // iki panelli duzende yok
+        miniName = findViewById(R.id.miniName);
+        miniStatus = findViewById(R.id.miniStatus);
+        miniPlay = findViewById(R.id.miniPlay);
+        miniIcon = findViewById(R.id.miniIcon);
+        miniLogo = findViewById(R.id.miniLogo);
+        findViewById(R.id.miniIconBox).setBackground(Ui.box(this, c(R.color.box), 10, 0, 0));
+        miniPlayer.setOnClickListener(v -> show(SCR_PLAYER));
+        miniPlay.setOnClickListener(v -> togglePlay());
+        findViewById(R.id.miniPrev).setOnClickListener(v -> skip(-1));
+        findViewById(R.id.miniNext).setOnClickListener(v -> skip(1));
+        renderMini();
+    }
+
+    private void renderMini() {
+        if (miniPlayer == null) return;
+        boolean visible = current != null && screen != SCR_PLAYER;
+        miniPlayer.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (!visible) return;
+        miniName.setText(current.name);
+        miniStatus.setText(miniLine);
+        miniPlay.setText(miniWants ? "⏸️" : "▶️");
+        if (!current.id.equals(miniLogoId)) {
+            final Station s = current;
+            miniLogoId = s.id;
+            miniIcon.setText(s.icon());
+            miniIcon.setVisibility(View.VISIBLE);
+            Ui.loadLogo(miniLogo, s, ok -> miniIcon.setVisibility(ok ? View.GONE : View.VISIBLE));
+        }
     }
 
     /** Oynaticidaki kanali ekrandaki kanalla eslestir. */

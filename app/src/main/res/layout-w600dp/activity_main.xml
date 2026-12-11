@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="horizontal">
+
+    <!-- Dar sol menu -->
+    <LinearLayout
+        android:id="@+id/bottomNav"
+        android:layout_width="84dp"
+        android:layout_height="match_parent"
+        android:background="@color/bar"
+        android:gravity="top|center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="14dp" />
+
+    <View android:layout_width="1dp" android:layout_height="match_parent" android:background="@color/line" />
+
+    <!-- Liste paneli: Kanallar / Favoriler / Ayarlar -->
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.4">
+        <include android:id="@+id/screenChannels" layout="@layout/screen_channels" />
+        <include android:id="@+id/screenFavorites" layout="@layout/screen_favorites" android:visibility="gone" />
+        <include android:id="@+id/screenSettings" layout="@layout/screen_settings" android:visibility="gone" />
+    </FrameLayout>
+
+    <View android:layout_width="1dp" android:layout_height="match_parent" android:background="@color/line" />
+
+    <!-- Oynatiliyor paneli (her zaman gorunur) -->
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+        <include android:id="@+id/screenPlayer" layout="@layout/screen_player" />
+    </FrameLayout>
+</LinearLayout>
