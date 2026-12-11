@@ -81,9 +81,7 @@ final class Winamp {
         if (v instanceof TextView) {
             TextView t = (TextView) v;
             Typeface cur = t.getTypeface();
-            if (cur != null && cur.isMonospace()) { /* zaten */ } else {
-                t.setTypeface(mono(cur != null && cur.isBold()));
-            }
+            t.setTypeface(mono(cur != null && cur.isBold()));
         }
         if ("topbar".equals(v.getTag()) && v instanceof LinearLayout) skinTopbar((LinearLayout) v);
         if (v instanceof ViewGroup) {
