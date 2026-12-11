@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/w_window"
+    android:orientation="vertical"
+    android:padding="5dp">
+    <com.sade.radyo.WinTitleBar android:layout_width="match_parent" android:layout_height="wrap_content" app:title="FAVORİLERİM" app:right="0 KAYIT" app:rightId="@+id/favCount" />
+    <LinearLayout android:id="@+id/favScroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="4dp" android:layout_weight="1" android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/w_lcd" android:padding="2dp">
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/favRows" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" />
+        </FrameLayout>
+        <TextView style="@style/W.Text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:alpha="0.7" android:gravity="center" android:text="sıralamak için basılı tutup sürükleyin" android:textSize="16sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/favEmpty" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="4dp" android:layout_weight="1" android:background="@drawable/w_lcd" android:gravity="center" android:orientation="vertical" android:visibility="gone">
+        <TextView android:id="@+id/favEmptyMsg" style="@style/W.Text" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="20dp" android:text="Henüz favori yok.\nKanallar listesindeki ☆ ile ekleyin." android:textSize="19sp" />
+    </LinearLayout>
+</LinearLayout>

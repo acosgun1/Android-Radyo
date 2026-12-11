@@ -54,7 +54,7 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_station, parent, false));
+        return new Holder(LayoutInflater.from(parent.getContext()).inflate(Ui.win(parent.getContext()) ? R.layout.w_item_station : R.layout.item_station, parent, false));
     }
 
     @Override
@@ -65,6 +65,19 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
         boolean fav = favorites.contains(s);
 
         boolean win = Ui.win(c);
+        if (win) {
+            h.card.setActivated(playing);
+            if (h.num != null) h.num.setText((position + 1) + ".");
+            h.name.setText(s.name);
+            h.name.setTextColor(playing ? 0xFFFFFFFF : Winamp.GREEN);
+            h.tag.setText(playing ? "\u25BA" : s.cc.toUpperCase(java.util.Locale.ROOT));
+            h.tag.setTextColor(playing ? 0xFFFFFFFF : Winamp.GREEN);
+            h.star.setText(fav ? "\u2605" : "\u2606");
+            h.star.setTextColor(fav ? Winamp.YELLOW : Winamp.DIM);
+            h.card.setOnClickListener(v -> listener.onStationClick(s));
+            h.star.setOnClickListener(v -> listener.onFavoriteClick(s));
+            return;
+        }
         h.card.setBackground(playing
                 ? (win ? Ui.box(c, 0xFF0A246A, 0, 1, 0xFF0A246A)
                 : Ui.hGradient(c, 0x2EFF5722, Ui.c(c, R.color.card), 12, 1, 0xFFFF5722))
@@ -75,7 +88,7 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
 
         h.name.setText(s.name);
         h.name.setTextColor(playing ? Ui.c(c, R.color.o3) : Ui.c(c, R.color.text));
-        h.name.setTypeface(win ? Winamp.mono(playing) : playing ? Typeface.DEFAULT_BOLD : Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        h.name.setTypeface(playing ? Typeface.DEFAULT_BOLD : Typeface.create("sans-serif-medium", Typeface.NORMAL));
 
         String t = showCountry && !s.cc.isEmpty() ? Countries.flag(s.cc) + " " + s.tagText() : s.tagText();
         h.tag.setText(playing ? "● Canlı • " + t : t);
@@ -84,7 +97,6 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
         h.star.setText(fav ? "★" : "☆");
         h.star.setTextColor(fav ? Ui.c(c, R.color.star) : Ui.c(c, R.color.star_off));
 
-        if (win) { Winamp.skin(h.itemView); if (playing) h.name.setTextColor(0xFFFFFFFF); }
         h.card.setOnClickListener(v -> listener.onStationClick(s));
         h.star.setOnClickListener(v -> listener.onFavoriteClick(s));
     }
@@ -96,7 +108,7 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
 
     static class Holder extends RecyclerView.ViewHolder {
         final View card;
-        final TextView icon, name, tag, star;
+        final TextView icon, name, tag, star, num;
         final View iconBox;
         final android.widget.ImageView logo;
 
@@ -109,6 +121,7 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
             name = v.findViewById(R.id.name);
             tag = v.findViewById(R.id.tag);
             star = v.findViewById(R.id.star);
+            num = v.findViewById(R.id.num);
         }
     }
 }

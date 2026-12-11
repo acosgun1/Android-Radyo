@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+    <TextView android:id="@+id/favCount" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <LinearLayout android:id="@+id/favScroll" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_lcd" android:orientation="vertical" android:padding="2dp">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/favRows" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/favEmpty" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_lcd" android:gravity="center" android:orientation="vertical" android:visibility="gone">
+        <TextView style="@style/W.Text" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="12dp" android:text="Favori yok. Kanallardan ☆ ile ekleyin." android:textSize="18sp" />
+    </LinearLayout>
+</LinearLayout>

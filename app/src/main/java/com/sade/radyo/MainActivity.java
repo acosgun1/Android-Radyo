@@ -101,7 +101,8 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private int screen = SCR_CHANNELS;
 
     private final View[] screens = new View[4];
-    private final TextView[] navIcons = new TextView[4];
+    private boolean win, winLand;
+    private final View[] navIcons = new View[4];
     private final TextView[] navLabels = new TextView[4];
     private final TextView[] chips = new TextView[CATS.length];
     private TextView[] sleepPills;
@@ -126,7 +127,8 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private View favScroll, favEmpty;
     private TextView favCount;
     // Oynatiliyor
-    private TextView liveStatus, disc, stName, stGenre, stTrack, stCodec, playBtn, favBtn;
+    private TextView liveStatus, disc, stName, stGenre, stTrack, stCodec;
+    private View playBtn, favBtn, pauseBtn;
     private View discGlow;
     private android.widget.ImageView discLogo;
     private String discLogoId = "";
@@ -169,9 +171,10 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         if ("winamp".equals(getSharedPreferences("settings", MODE_PRIVATE).getString("theme", "system")))
             setTheme(R.style.Theme_Radyo_Winamp);
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-        if (Ui.win(this)) findViewById(android.R.id.content).post(this::applyWinamp);
-        twoPane = getResources().getBoolean(R.bool.two_pane);
+        win = Ui.win(this);
+        winLand = win && getResources().getBoolean(R.bool.win_land);
+        setContentView(win ? R.layout.activity_winamp : R.layout.activity_main);
+        twoPane = win || getResources().getBoolean(R.bool.two_pane);
         setVolumeControlStream(AudioManager.STREAM_MUSIC); // ses tuslari sistem medya sesini ayarlar
         boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
@@ -195,6 +198,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         setupPlayer();
         setupMini();
         setupSettings();
+        if (win) setupWinamp();
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -295,35 +299,58 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
 
     // ================= Alt menu =================
 
+    private static final int[] WIN_NAV_ICONS = {R.drawable.w_ic_radio, R.drawable.w_ic_star, 0, R.drawable.w_ic_gear};
+
     private void buildBottomNav() {
         LinearLayout nav = findViewById(R.id.bottomNav);
         boolean vertical = nav.getOrientation() == LinearLayout.VERTICAL;
-        int[] order = twoPane ? new int[]{SCR_CHANNELS, SCR_FAVS, SCR_SETTINGS}
+        int[] order = winLand ? new int[]{SCR_CHANNELS, SCR_SETTINGS}
+                : twoPane ? new int[]{SCR_CHANNELS, SCR_FAVS, SCR_SETTINGS}
                 : new int[]{SCR_CHANNELS, SCR_FAVS, SCR_PLAYER, SCR_SETTINGS};
         for (int i : order) {
             LinearLayout item = new LinearLayout(this);
             item.setOrientation(LinearLayout.VERTICAL);
             item.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams lp = vertical
-                    ? new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 76))
+                    ? new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1)
                     : new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
-            if (Ui.win(this)) lp.setMargins(Ui.dp(this, 2), Ui.dp(this, 3), Ui.dp(this, 2), Ui.dp(this, 3));
+            if (!win && vertical) lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 76));
+            if (win) {
+                int m = Ui.dp(this, 1.5f);
+                lp.setMargins(m, m, m, m);
+                item.setBackgroundResource(R.drawable.w_btn);
+            }
             item.setLayoutParams(lp);
 
-            TextView icon = new TextView(this);
-            icon.setText(NAV_ICONS[i]);
-            icon.setTextSize(24);
-            icon.setGravity(Gravity.CENTER);
-            icon.setIncludeFontPadding(false);
-            icon.setPadding(Ui.dp(this, 14), Ui.dp(this, 3), Ui.dp(this, 14), Ui.dp(this, 3));
-            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            ilp.gravity = Gravity.CENTER_HORIZONTAL;
-            item.addView(icon, ilp);
+            View icon;
+            if (win) {
+                android.widget.ImageView iv = new android.widget.ImageView(this);
+                iv.setImageResource(WIN_NAV_ICONS[i]);
+                iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+                icon = iv;
+                item.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 24)));
+            } else {
+                TextView t = new TextView(this);
+                t.setText(NAV_ICONS[i]);
+                t.setTextSize(24);
+                t.setGravity(Gravity.CENTER);
+                t.setIncludeFontPadding(false);
+                t.setPadding(Ui.dp(this, 14), Ui.dp(this, 3), Ui.dp(this, 14), Ui.dp(this, 3));
+                LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                ilp.gravity = Gravity.CENTER_HORIZONTAL;
+                item.addView(t, ilp);
+                icon = t;
+            }
 
             TextView label = new TextView(this);
-            label.setText(NAV_LABELS[i]);
-            label.setTextSize(11);
+            label.setText(win ? NAV_LABELS[i].toUpperCase(TR) : NAV_LABELS[i]);
+            label.setTextSize(win ? 16 : 11);
+            if (win) {
+                label.setTypeface(Winamp.mono(this, false));
+                label.setIncludeFontPadding(false);
+                label.setLetterSpacing(0.06f);
+            }
             label.setGravity(Gravity.CENTER);
             label.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
             LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
@@ -341,27 +368,34 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     }
 
     private void show(int index) {
+        if (winLand && index == SCR_FAVS) index = SCR_CHANNELS;
         if (twoPane && index == SCR_PLAYER) { // oynatici paneli zaten hep gorunur
             renderPlayer();
             return;
         }
         screen = index;
         for (int i = 0; i < 4; i++) {
-            boolean visible = i == index || (twoPane && i == SCR_PLAYER);
+            boolean visible = i == index || (twoPane && i == SCR_PLAYER) || (winLand && i == SCR_FAVS);
             screens[i].setVisibility(visible ? View.VISIBLE : View.GONE);
             if (navLabels[i] == null) continue;
             boolean active = i == index;
             int color = c(NAV_COLORS[index]);
             navLabels[i].setTextColor(active ? color : c(R.color.t88));
             navLabels[i].setTypeface(Ui.tf(this, active));
-            if (Ui.win(this)) {
-                ((View) navLabels[i].getParent()).setBackground(Winamp.button(this, !active));
-                navLabels[i].setTextColor(active ? Winamp.GREEN : 0xFFE8ECF5);
-                navIcons[i].setBackground(null);
-            } else navIcons[i].setBackground(active
-                    ? Ui.box(this, (0x33 << 24) | (color & 0xFFFFFF), 18, 0, 0) : null);
+            if (win) {
+                ((View) navLabels[i].getParent()).setActivated(active);
+                navLabels[i].setTextColor(active ? Winamp.GREEN : Winamp.METAL_TEXT);
+                if (navIcons[i] instanceof android.widget.ImageView) {
+                    ((android.widget.ImageView) navIcons[i]).setImageTintList(
+                            android.content.res.ColorStateList.valueOf(active ? Winamp.GREEN : Winamp.METAL_TEXT));
+                }
+            } else {
+                navLabels[i].setTypeface(Ui.tf(this, active));
+                navIcons[i].setBackground(active
+                        ? Ui.box(this, (0x33 << 24) | (color & 0xFFFFFF), 18, 0, 0) : null);
+            }
         }
-        if (index == SCR_FAVS) renderFavorites();
+        if (index == SCR_FAVS || winLand) renderFavorites();
         if (index == SCR_PLAYER) renderPlayer();
         if (index == SCR_SETTINGS) renderSleep();
         if (index != SCR_CHANNELS) hideKeyboard();
@@ -405,12 +439,24 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         LinearLayout chipRow = findViewById(R.id.chips);
         for (int i = 0; i < CATS.length; i++) {
             TextView chip = new TextView(this);
-            chip.setText(CAT_LABELS[i]);
-            chip.setTextSize(11);
-            chip.setPadding(Ui.dp(this, 12), Ui.dp(this, 5), Ui.dp(this, 12), Ui.dp(this, 5));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            if (i > 0) lp.leftMargin = Ui.dp(this, 6);
+            LinearLayout.LayoutParams lp;
+            if (win) {
+                chip.setText(CAT_LABELS[i].replace(" & Caz", "").toUpperCase(TR));
+                chip.setTextSize(17);
+                chip.setGravity(Gravity.CENTER);
+                chip.setIncludeFontPadding(false);
+                chip.setTypeface(Winamp.mono(this, false));
+                chip.setBackgroundResource(R.drawable.w_btn);
+                lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
+                if (i > 0) lp.leftMargin = Ui.dp(this, 3);
+            } else {
+                chip.setText(CAT_LABELS[i]);
+                chip.setTextSize(11);
+                chip.setPadding(Ui.dp(this, 12), Ui.dp(this, 5), Ui.dp(this, 12), Ui.dp(this, 5));
+                lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                if (i > 0) lp.leftMargin = Ui.dp(this, 6);
+            }
             final String cat = CATS[i];
             chip.setOnClickListener(v -> {
                 activeCat = cat;
@@ -427,11 +473,16 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private void renderChips() {
         for (int i = 0; i < CATS.length; i++) {
             boolean active = CATS[i].equals(activeCat);
+            if (win) {
+                chips[i].setActivated(active);
+                chips[i].setTextColor(active ? Winamp.GREEN : Winamp.METAL_TEXT);
+                continue;
+            }
             chips[i].setBackground(active
                     ? Ui.box(this, c(R.color.accent), 16, 1, c(R.color.accent))
                     : Ui.box(this, c(R.color.card), 16, 1, c(R.color.line2)));
-            chips[i].setTextColor(active ? (Ui.win(this) ? 0xFF000000 : 0xFFFFFFFF) : c(R.color.tb0));
-            chips[i].setTypeface(Ui.win(this) ? Winamp.mono(active) : active ? Typeface.create("sans-serif-medium", Typeface.NORMAL) : Typeface.DEFAULT);
+            chips[i].setTextColor(active ? 0xFFFFFFFF : c(R.color.tb0));
+            chips[i].setTypeface(active ? Typeface.create("sans-serif-medium", Typeface.NORMAL) : Typeface.DEFAULT);
         }
     }
 
@@ -480,7 +531,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     }
 
     private void renderCountry() {
-        countryBtn.setText(Countries.flag(country) + " ▾");
+        countryBtn.setText(win ? Countries.flag(country) + " " + ("ALL".equals(country) ? "TÜMÜ" : country) + " ▾" : Countries.flag(country) + " ▾");
     }
 
     private void showCountryDialog() {
@@ -556,7 +607,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             if (matchSearch && matchCat) shown.add(s);
         }
         adapter.setItems(shown);
-        countBadge.setText(shown.size() + " Kanal");
+        countBadge.setText(win ? shown.size() + " KANAL" : shown.size() + " Kanal");
 
         if (!shown.isEmpty() || progress.getVisibility() == View.VISIBLE) {
             emptyText.setVisibility(View.GONE);
@@ -647,7 +698,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
 
     private void renderFavorites() {
         List<Station> favs = favorites.all();
-        favCount.setText(favs.size() + " Kayıtlı");
+        favCount.setText(win ? favs.size() + " KAYIT" : favs.size() + " Kayıtlı");
         favScroll.setVisibility(favs.isEmpty() ? View.GONE : View.VISIBLE);
         favEmpty.setVisibility(favs.isEmpty() ? View.VISIBLE : View.GONE);
         String currentId = currentPlayingId();
@@ -668,6 +719,14 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         stCodec = findViewById(R.id.stCodec);
         playBtn = findViewById(R.id.playBtn);
         favBtn = findViewById(R.id.favBtn);
+        pauseBtn = findViewById(R.id.pauseBtn);
+        if (win) {
+            winTime = findViewById(R.id.winTime);
+            winDate = findViewById(R.id.winDate);
+            winCc = findViewById(R.id.winCc);
+            winState = findViewById(R.id.winState);
+            winSpectrum = findViewById(R.id.winSpectrum);
+        }
 
         discGlow.setBackground(glowDrawable(Ui.dp(this, 97)));
         discGlow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or2, ob) -> {
@@ -682,7 +741,12 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             playBtn.setOutlineAmbientShadowColor(0xFFFF5722);
         }
 
-        playBtn.setOnClickListener(v -> togglePlay());
+        if (win) {
+            playBtn.setOnClickListener(v -> { if (!wantsPlayNow()) togglePlay(); });
+            pauseBtn.setOnClickListener(v -> { if (wantsPlayNow()) togglePlay(); });
+        } else {
+            playBtn.setOnClickListener(v -> togglePlay());
+        }
         findViewById(R.id.prevBtn).setOnClickListener(v -> skip(-1));
         findViewById(R.id.nextBtn).setOnClickListener(v -> skip(1));
         favBtn.setOnClickListener(v -> {
@@ -718,11 +782,19 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         return d;
     }
 
+    private boolean wantsPlayNow() {
+        return controller != null && controller.getMediaItemCount() > 0 && controller.getPlayWhenReady();
+    }
+
     private void renderPlayer() {
         Station s = current;
-        if (winTime != null) {
-            String id = s == null ? "" : s.id;
-            if (!id.equals(winTimeId)) { winTimeId = id; winSecs = 0; }
+        if (win) {
+            stCodec.setText(s == null ? "" : s.codecText());
+            winCc.setText(s == null ? "" : s.cc.toUpperCase(TR));
+            favBtn.setVisibility(s == null ? View.INVISIBLE : View.VISIBLE);
+            if (s != null) renderFavButton();
+            renderPlayingState();
+            return;
         }
         if (s == null) {
             disc.setText("📻");
@@ -757,9 +829,15 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
 
     private void renderFavButton() {
         boolean fav = current != null && favorites.contains(current);
-        favBtn.setText(fav ? "⭐ Favorilerde Ekli" : "☆ Favorilere Ekle");
-        favBtn.setTextColor(fav ? c(R.color.purple_text) : c(R.color.taa));
-        favBtn.setBackground(fav
+        if (win) {
+            ((android.widget.ImageView) favBtn).setImageTintList(
+                    android.content.res.ColorStateList.valueOf(fav ? Winamp.YELLOW : 0xFF7B8397));
+            return;
+        }
+        TextView fb = (TextView) favBtn;
+        fb.setText(fav ? "⭐ Favorilerde Ekli" : "☆ Favorilere Ekle");
+        fb.setTextColor(fav ? c(R.color.purple_text) : c(R.color.taa));
+        fb.setBackground(fav
                 ? Ui.box(this, 0x24BB86FC, 20, 1, c(R.color.purple))
                 : Ui.box(this, c(R.color.btn_off), 20, 1, c(R.color.stroke3)));
     }
@@ -770,7 +848,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         boolean buffering = wantsPlay && controller.getPlaybackState() == Player.STATE_BUFFERING;
         boolean error = hasItem && controller.getPlayerError() != null;
 
-        playBtn.setText(Ui.win(this) ? (wantsPlay ? "⏸" : "▶") : (wantsPlay ? "⏸️" : "▶️"));
+        if (!win) ((TextView) playBtn).setText(wantsPlay ? "⏸️" : "▶️");
         disc.setBackground(discDrawable(wantsPlay));
         disc.setAlpha(wantsPlay ? 1f : 0.7f);
         discGlow.setVisibility(wantsPlay ? View.VISIBLE : View.INVISIBLE);
@@ -791,6 +869,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
 
         String song = hasItem && controller.isPlaying() ? songTitle() : null;
         stTrack.setText("🎶 " + (song != null ? song : (buffering ? "Yayına bağlanılıyor…" : "Canlı yayın")));
+        if (win) renderWinLcd(hasItem, wantsPlay, buffering, error, song);
         miniLine = song != null ? "🎶 " + song
                 : buffering ? "Bağlanıyor…" : wantsPlay ? "Canlı yayın" : "Durduruldu";
         miniWants = wantsPlay;
@@ -798,7 +877,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         String id = currentPlayingId();
         adapter.setCurrentId(id);
         boolean changed = id == null ? favRenderedId != null : !id.equals(favRenderedId);
-        if (screen == SCR_FAVS && changed) renderFavorites();
+        if ((screen == SCR_FAVS || winLand) && changed) renderFavorites();
         renderMini();
     }
 
@@ -843,7 +922,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         if (!visible) return;
         miniName.setText(current.name);
         miniStatus.setText(miniLine);
-        miniPlay.setText(Ui.win(this) ? (miniWants ? "⏸" : "▶") : (miniWants ? "⏸️" : "▶️"));
+        miniPlay.setText(miniWants ? "⏸️" : "▶️");
         if (!current.id.equals(miniLogoId)) {
             final Station s = current;
             miniLogoId = s.id;
@@ -987,92 +1066,53 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
                 .show();
     }
 
-    // ================= Winamp gorunumu =================
+    // ================= Winamp arayuzu =================
 
-    private TextView winTime;
+    private TextView winTime, winDate, winCc;
+    private android.widget.ImageView winState;
     private Spectrum winSpectrum;
-    private String winTimeId = "";
-    private int winSecs;
+    private final java.text.SimpleDateFormat winTimeFmt = new java.text.SimpleDateFormat("HH:mm", Locale.US);
+    private final java.text.SimpleDateFormat winDateFmt = new java.text.SimpleDateFormat("EEE dd.MM.yyyy", TR);
     private final Runnable winTick = new Runnable() {
         @Override
         public void run() {
-            boolean playing = controller != null && controller.isPlaying();
-            if (playing) winSecs++;
-            if (winTime != null) {
-                winTime.setText((playing ? "▶ " : "⏸ ") + String.format(Locale.US, "%02d:%02d", winSecs / 60, winSecs % 60));
-            }
-            if (winSpectrum != null) winSpectrum.setActive(playing);
+            Date now = new Date();
+            if (winTime != null) winTime.setText(winTimeFmt.format(now));
+            if (winDate != null) winDate.setText(winDateFmt.format(now).toUpperCase(TR));
+            if (winSpectrum != null) winSpectrum.setActive(controller != null && controller.isPlaying());
             main.postDelayed(this, 1000);
         }
     };
 
-    private void applyWinamp() {
-        Winamp.skin(findViewById(android.R.id.content));
-        int green = Winamp.GREEN;
-        View frame = (View) disc.getParent();
-        frame.setVisibility(View.GONE);
-
-        LinearLayout box = (LinearLayout) stName.getParent();
-        box.setBackground(Winamp.lcd(this));
-        box.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8));
-        box.setGravity(Gravity.START);
-
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        winTime = new TextView(this);
-        winTime.setTypeface(Winamp.mono(false));
-        winTime.setTextSize(30);
-        winTime.setTextColor(green);
-        winTime.setShadowLayer(8, 0, 0, 0xFF1FB02A);
-        winTime.setText("⏸ 00:00");
-        row.addView(winTime, new LinearLayout.LayoutParams(-2, -2));
-        winSpectrum = new Spectrum(this);
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1);
-        slp.setMarginStart(Ui.dp(this, 12));
-        row.addView(winSpectrum, slp);
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
-        rlp.bottomMargin = Ui.dp(this, 8);
-        box.addView(row, 0, rlp);
-
-        for (TextView t : new TextView[]{stName, stGenre, stTrack, stCodec}) {
-            t.setGravity(Gravity.START);
-            t.setTextColor(green);
-            t.setShadowLayer(5, 0, 0, 0xFF1FB02A);
-            t.setTypeface(Winamp.mono(t == stName));
-            ViewGroup.LayoutParams lp = t.getLayoutParams();
-            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-            t.setLayoutParams(lp);
-        }
-        stName.setTextSize(15);
-        stName.setMaxLines(1);
-        stName.setText(stName.getText());
-        stTrack.setBackground(null);
-        stTrack.setPadding(0, Ui.dp(this, 4), 0, 0);
-        stGenre.setTextSize(11);
-
-        int[] ids = {R.id.prevBtn, R.id.nextBtn, R.id.playBtn, R.id.miniPrev, R.id.miniNext, R.id.miniPlay};
-        for (int id : ids) {
-            View b = findViewById(id);
-            if (b == null) continue;
-            b.setBackground(Winamp.button(this, true));
-            b.setElevation(0);
-            b.setOutlineProvider(null);
-            if (b instanceof TextView) {
-                TextView t = (TextView) b;
-                t.setTextColor(0xFFE8ECF5);
-                if (id == R.id.playBtn || id == R.id.miniPlay) t.setTextColor(green);
-                if (id == R.id.prevBtn || id == R.id.miniPrev) t.setText("⏮");
-                if (id == R.id.nextBtn || id == R.id.miniNext) t.setText("⏭");
-            }
+    private void setupWinamp() {
+        stName.setSelected(true); // kayan yazi
+        TextView ver = findViewById(R.id.winVer);
+        if (ver != null) {
+            try {
+                ver.setText("V" + getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
+            } catch (Exception ignored) { }
         }
         main.removeCallbacks(winTick);
         main.post(winTick);
-        show(screen);
-        renderPlayer();
-        renderMini();
-        renderFavButton();
-        renderTheme();
+    }
+
+    private void renderWinLcd(boolean hasItem, boolean wantsPlay, boolean buffering, boolean error, String song) {
+        if (current == null) {
+            stName.setText("*** Kanal seçilmedi *** Kanallar listesinden bir radyo seçin ***");
+        } else {
+            String status = song != null ? song
+                    : error ? "Bağlantı yok" : buffering ? "Bağlanıyor…" : wantsPlay ? "Canlı yayın" : "Durduruldu";
+            stName.setText("*** " + current.name + " *** " + status + " ***");
+        }
+        stName.setSelected(true);
+        playBtn.setActivated(wantsPlay);
+        pauseBtn.setActivated(hasItem && !wantsPlay);
+        ((android.widget.ImageView) playBtn).setImageTintList(
+                android.content.res.ColorStateList.valueOf(wantsPlay ? Winamp.GREEN : Winamp.METAL_TEXT));
+        ((android.widget.ImageView) pauseBtn).setImageTintList(
+                android.content.res.ColorStateList.valueOf(Winamp.METAL_TEXT));
+        winState.setImageResource(wantsPlay ? R.drawable.w_ic_play : R.drawable.w_ic_pause);
+        if (winSpectrum != null) winSpectrum.setActive(wantsPlay && !buffering);
     }
 
     // ================= Favori disa/ice aktar =================
@@ -1386,9 +1426,11 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     }
 
     private void bindSwitch(int id, String key, boolean def) {
-        SwitchCompat sw = findViewById(id);
-        sw.setThumbTintList(null);
-        sw.setTrackTintList(null);
+        android.widget.CompoundButton sw = findViewById(id);
+        if (sw instanceof SwitchCompat) {
+            ((SwitchCompat) sw).setThumbTintList(null);
+            ((SwitchCompat) sw).setTrackTintList(null);
+        }
         sw.setChecked(settings.getBoolean(key, def));
         sw.setOnCheckedChangeListener((b, checked) -> settings.edit().putBoolean(key, checked).apply());
     }
@@ -1398,6 +1440,10 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         String cur = settings.getString("theme", "system");
         int idx = 0;
         for (int i = 0; i < THEME_MODES.length; i++) if (THEME_MODES[i].equals(cur)) idx = i;
+        if (win) {
+            themeDropdown.setText(THEME_LABELS[idx].substring(THEME_LABELS[idx].indexOf(' ') + 1).toUpperCase(TR) + " ▾");
+            return;
+        }
         themeDropdown.setText(THEME_LABELS[idx] + "   ▾");
         themeDropdown.setTextColor(c(R.color.text));
         themeDropdown.setTypeface(Ui.tf(this, true));
@@ -1410,6 +1456,11 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
                 ? settings.getInt("sleep_min", 0) : 0;
         for (int i = 0; i < sleepPills.length; i++) {
             boolean on = SLEEP_MINUTES[i] == selected;
+            if (win) {
+                sleepPills[i].setActivated(on);
+                sleepPills[i].setTextColor(on ? Winamp.GREEN : Winamp.METAL_TEXT);
+                continue;
+            }
             sleepPills[i].setBackground(on
                     ? Ui.box(this, 0x33BB86FC, 10, 1, c(R.color.purple))
                     : Ui.box(this, c(R.color.box), 10, 1, c(R.color.stroke2)));

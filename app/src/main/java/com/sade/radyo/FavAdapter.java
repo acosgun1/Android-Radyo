@@ -51,7 +51,7 @@ public class FavAdapter extends RecyclerView.Adapter<FavAdapter.Holder> {
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_fav, parent, false));
+        return new Holder(LayoutInflater.from(parent.getContext()).inflate(Ui.win(parent.getContext()) ? R.layout.w_item_fav : R.layout.item_fav, parent, false));
     }
 
     @Override
@@ -59,6 +59,17 @@ public class FavAdapter extends RecyclerView.Adapter<FavAdapter.Holder> {
         Station s = items.get(position);
         Context c = h.itemView.getContext();
         boolean playing = s.id.equals(playingId);
+        if (Ui.win(c)) {
+            h.itemView.setActivated(playing);
+            if (h.num != null) h.num.setText((position + 1) + ".");
+            h.name.setText(s.name);
+            h.name.setTextColor(playing ? 0xFFFFFFFF : Winamp.GREEN);
+            h.tag.setText(playing ? "\u25BA" : s.cc.toUpperCase(java.util.Locale.ROOT));
+            h.tag.setTextColor(playing ? 0xFFFFFFFF : Winamp.GREEN);
+            h.itemView.setOnClickListener(v -> listener.onPlay(s, new ArrayList<>(items)));
+            h.remove.setOnClickListener(v -> listener.onRemove(s));
+            return;
+        }
         GradientDrawable inner = Ui.innerCard(c, playing ? (Ui.win(c) ? 0xFF0A246A : 0x26BB86FC) : Ui.c(c, R.color.card), Ui.win(c) && playing ? 0xFF0A246A : Ui.c(c, R.color.card), Ui.c(c, R.color.fav_border));
         h.itemView.setBackground(Ui.leftBorderCard(c, playing ? Ui.c(c, R.color.green) : Ui.c(c, R.color.purple), inner, 12));
         h.icon.setText(s.icon());
@@ -67,7 +78,6 @@ public class FavAdapter extends RecyclerView.Adapter<FavAdapter.Holder> {
         h.name.setText(s.name);
         h.tag.setText(playing ? "● Şu An Çalıyor • " + s.tagText() : s.tagText());
         h.tag.setTextColor(playing ? Ui.c(c, R.color.green) : Ui.c(c, R.color.t9e));
-        if (Ui.win(c)) Winamp.skin(h.itemView);
         h.itemView.setOnClickListener(v -> listener.onPlay(s, new ArrayList<>(items)));
         h.remove.setOnClickListener(v -> listener.onRemove(s));
     }
@@ -78,7 +88,7 @@ public class FavAdapter extends RecyclerView.Adapter<FavAdapter.Holder> {
     }
 
     static class Holder extends RecyclerView.ViewHolder {
-        final TextView icon, name, tag, remove;
+        final TextView icon, name, tag, remove, num;
         final View iconBox;
         final android.widget.ImageView logo;
 
@@ -90,6 +100,7 @@ public class FavAdapter extends RecyclerView.Adapter<FavAdapter.Holder> {
             name = v.findViewById(R.id.name);
             tag = v.findViewById(R.id.tag);
             remove = v.findViewById(R.id.remove);
+            num = v.findViewById(R.id.num);
         }
     }
 }

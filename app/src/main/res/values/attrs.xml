@@ -41,4 +41,9 @@
     <attr name="rad12" format="dimension" />
     <attr name="rad14" format="dimension" />
     <attr name="rad16" format="dimension" />
+    <declare-styleable name="WinTitleBar">
+        <attr name="title" format="string" />
+        <attr name="right" format="string" />
+        <attr name="rightId" format="reference" />
+    </declare-styleable>
 </resources>

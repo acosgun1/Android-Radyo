@@ -31,5 +31,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete son-surum --yes --cleanup-tag || true
-          gh release create son-surum SadeRadyo.apk --title "Sade Radyo – son sürüm" --notes "Telefondan SadeRadyo.apk dosyasına dokunarak indirip kurun."
+          TAG=son-surum
+          TITLE="Sade Radyo – son sürüm"
+          if [ "$GITHUB_REF_NAME" != "main" ]; then TAG=winamp-beta; TITLE="Sade Radyo – Winamp beta ($GITHUB_REF_NAME)"; fi
+          gh release delete $TAG --yes --cleanup-tag || true
+          gh release create $TAG SadeRadyo.apk --target "$GITHUB_SHA" --title "$TITLE" --notes "Telefondan SadeRadyo.apk dosyasına dokunarak indirip kurun."

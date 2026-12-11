@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="#FF151820"/></shape></item>
+    <item android:right="2dp" android:bottom="2dp"><shape><solid android:color="#FFA9B2C6"/></shape></item>
+    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp"><shape><gradient android:angle="270" android:startColor="#FF7B8397" android:endColor="#FF3D4455"/></shape></item>
+</layer-list>

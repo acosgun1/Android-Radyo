@@ -77,7 +77,7 @@
         <item name="c_tcc">#A6F5AC</item>
         <item name="c_t77">#17802A</item>
         <item name="c_hint">#17802A</item>
-        <item name="c_star_off">#3A4153</item>
+        <item name="c_star_off">#5D667C</item>
         <item name="c_o2">#2DFF3A</item>
         <item name="c_o3">#7CFF84</item>
         <item name="c_purple">#FFD02D</item>
@@ -166,5 +166,31 @@
         <item name="track">@drawable/switch_track</item>
         <item name="switchMinWidth">42dp</item>
         <item name="android:minHeight">0dp</item>
+    </style>
+    <style name="W.Text">
+        <item name="android:fontFamily">@font/vt323</item>
+        <item name="android:textColor">#FF2DFF3A</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="W.Btn" parent="W.Text">
+        <item name="android:background">@drawable/w_btn</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#FFE8ECF5</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:letterSpacing">0.06</item>
+    </style>
+    <style name="W.Sec" parent="W.Text">
+        <item name="android:textColor">#FFCFD6E6</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_marginBottom">3dp</item>
+        <item name="android:layout_marginStart">2dp</item>
+    </style>
+    <style name="W.Lcd" parent="W.Text">
+        <item name="android:background">@drawable/w_lcd</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:shadowColor">#FF1FB02A</item>
+        <item name="android:shadowRadius">4</item>
     </style>
 </resources>

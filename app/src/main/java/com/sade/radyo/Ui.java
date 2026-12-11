@@ -37,7 +37,7 @@ final class Ui {
     }
 
     static android.graphics.Typeface tf(Context ctx, boolean bold) {
-        if (win(ctx)) return Winamp.mono(bold);
+        if (win(ctx)) return Winamp.mono(ctx, bold);
         return bold ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT;
     }
 

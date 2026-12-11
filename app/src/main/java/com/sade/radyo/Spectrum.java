@@ -33,6 +33,10 @@ class Spectrum extends View {
         super(c);
     }
 
+    public Spectrum(Context c, android.util.AttributeSet a) {
+        super(c, a);
+    }
+
     void setActive(boolean a) {
         active = a;
     }
