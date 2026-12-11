@@ -225,6 +225,176 @@
         <item name="ts21">14sp</item>
         <item name="ts22">14sp</item>
     </style>
+    <style name="Theme.Radyo.HiFi" parent="Theme.Radyo.Winamp">
+        <item name="c_accent">#FFFFB000</item>
+        <item name="c_orange">#FFFFB000</item>
+        <item name="c_white">#FFFFFFFF</item>
+        <item name="c_bg">#FF2A1A0E</item>
+        <item name="c_bar">#FF3E2412</item>
+        <item name="c_card">#FF100C07</item>
+        <item name="c_line">#FF2A1F12</item>
+        <item name="c_line2">#FF3A2A14</item>
+        <item name="c_box">#FF19130B</item>
+        <item name="c_stroke">#FF8A5F10</item>
+        <item name="c_stroke2">#FFA87814</item>
+        <item name="c_stroke3">#FFC8921C</item>
+        <item name="c_text">#FFFFB000</item>
+        <item name="c_t9e">#FFE0A000</item>
+        <item name="c_t88">#FFB88400</item>
+        <item name="c_tb0">#FFFFC84A</item>
+        <item name="c_taa">#FFE8B030</item>
+        <item name="c_tbb">#FFFFC84A</item>
+        <item name="c_tcc">#FFFFD680</item>
+        <item name="c_t77">#FF8A5F10</item>
+        <item name="c_hint">#FF8A5F10</item>
+        <item name="c_star_off">#FF6B5420</item>
+        <item name="c_o2">#FFFFB000</item>
+        <item name="c_o3">#FFFFD060</item>
+        <item name="c_purple">#FFFFB000</item>
+        <item name="c_purple_text">#FFFFD680</item>
+        <item name="c_green">#FF7CE04A</item>
+        <item name="c_amber">#FFFFB000</item>
+        <item name="c_star">#FFFFB000</item>
+        <item name="c_rds_bg">#FF19130B</item>
+        <item name="c_rds_stroke">#FF8A5F10</item>
+        <item name="c_info_bg">#FF100C07</item>
+        <item name="c_fav_border">#FF8A5F10</item>
+        <item name="c_disc1">#FF3E2412</item>
+        <item name="c_disc2">#FF2A1A0E</item>
+        <item name="c_btn_off">#FF3E2412</item>
+        <item name="c_track_off">#FF2A1F12</item>
+        <item name="tText">@style/HText</item>
+        <item name="tBtn">@style/HBtn</item>
+        <item name="tSec">@style/HSec</item>
+        <item name="tLcd">@style/HLcd</item>
+        <item name="tScr">@style/HScr</item>
+        <item name="tScrBox">@style/HScrBox</item>
+        <item name="dWindow">@drawable/h_window</item>
+        <item name="dBtn">@drawable/h_btn</item>
+        <item name="dLcd">@drawable/h_lcd</item>
+        <item name="dScreen">@drawable/h_lcd</item>
+        <item name="dRow">@drawable/h_row</item>
+        <item name="dRowAlt">@drawable/h_row_alt</item>
+        <item name="dNav">@drawable/h_nav_bg</item>
+        <item name="dRail">@drawable/h_rail_bg</item>
+        <item name="dCheck">@drawable/h_check</item>
+        <item name="cLcdText">#FFFFB000</item>
+        <item name="cLcdDim">#FF8A5F10</item>
+        <item name="cRowSelText">#FF1A1000</item>
+        <item name="cFav">#FFFFB000</item>
+        <item name="cFavOff">#FF6B5420</item>
+        <item name="cBtnText">#FF22262B</item>
+        <item name="cBtnOn">#FF000000</item>
+        <item name="cIcon">#FF22262B</item>
+        <item name="cDanger">#FFFF6B5B</item>
+        <item name="cShadow">#66FFB000</item>
+        <item name="cScreenText">#FFFFB000</item>
+        <item name="cTbText">#FF2B2118</item>
+        <item name="cTbBg">#00000000</item>
+        <item name="cTbS1">#FF7A7E86</item>
+        <item name="cTbS2">#FF7A7E86</item>
+        <item name="cSpecA">#FFFF5A3C</item>
+        <item name="cSpecB">#FFFFB000</item>
+        <item name="cSpecC">#FFE08A00</item>
+        <item name="rowH">32dp</item>
+        <item name="tbKind">2</item>
+        <item name="specSmooth">false</item>
+        <item name="monoFont">true</item>
+        <item name="lightBars">false</item>
+        <item name="rowNumFmt">P%02d</item>
+        <item name="ts16">16sp</item>
+        <item name="ts17">17sp</item>
+        <item name="ts18">18sp</item>
+        <item name="ts19">19sp</item>
+        <item name="ts20">20sp</item>
+        <item name="ts21">21sp</item>
+        <item name="ts22">22sp</item>
+    </style>
+    <style name="Theme.Radyo.Braun" parent="Theme.Radyo.Winamp">
+        <item name="c_accent">#FFFF5A1F</item>
+        <item name="c_orange">#FFFF5A1F</item>
+        <item name="c_white">#FFFFFFFF</item>
+        <item name="c_bg">#FFE6E2D8</item>
+        <item name="c_bar">#FFE6E2D8</item>
+        <item name="c_card">#FFFAF8F2</item>
+        <item name="c_line">#FFE3DFD3</item>
+        <item name="c_line2">#FFCFCABD</item>
+        <item name="c_box">#FFF4F1E9</item>
+        <item name="c_stroke">#FFBDB8AA</item>
+        <item name="c_stroke2">#FFA8A394</item>
+        <item name="c_stroke3">#FF8A8578</item>
+        <item name="c_text">#FF1A1A1A</item>
+        <item name="c_t9e">#FF333333</item>
+        <item name="c_t88">#FF555555</item>
+        <item name="c_tb0">#FF1A1A1A</item>
+        <item name="c_taa">#FF444444</item>
+        <item name="c_tbb">#FF333333</item>
+        <item name="c_tcc">#FF222222</item>
+        <item name="c_t77">#FF777777</item>
+        <item name="c_hint">#FF8A8578</item>
+        <item name="c_star_off">#FFB5B0A2</item>
+        <item name="c_o2">#FFFF5A1F</item>
+        <item name="c_o3">#FFFF7A45</item>
+        <item name="c_purple">#FFFF5A1F</item>
+        <item name="c_purple_text">#FF8A2A00</item>
+        <item name="c_green">#FF2E8B2E</item>
+        <item name="c_amber">#FFFF5A1F</item>
+        <item name="c_star">#FFFF5A1F</item>
+        <item name="c_rds_bg">#FFF4F1E9</item>
+        <item name="c_rds_stroke">#FFBDB8AA</item>
+        <item name="c_info_bg">#FFF4F1E9</item>
+        <item name="c_fav_border">#FFBDB8AA</item>
+        <item name="c_disc1">#FFF1EEE6</item>
+        <item name="c_disc2">#FFE6E2D8</item>
+        <item name="c_btn_off">#FFE6E2D6</item>
+        <item name="c_track_off">#FFCFCABD</item>
+        <item name="tText">@style/BText</item>
+        <item name="tBtn">@style/BBtn</item>
+        <item name="tSec">@style/BSec</item>
+        <item name="tLcd">@style/BLcd</item>
+        <item name="tScr">@style/BScr</item>
+        <item name="tScrBox">@style/BScrBox</item>
+        <item name="dWindow">@drawable/b_window</item>
+        <item name="dBtn">@drawable/b_btn</item>
+        <item name="dLcd">@drawable/b_lcd</item>
+        <item name="dScreen">@drawable/b_screen</item>
+        <item name="dRow">@drawable/b_row</item>
+        <item name="dRowAlt">@drawable/b_row_alt</item>
+        <item name="dNav">@drawable/b_nav_bg</item>
+        <item name="dRail">@drawable/b_rail_bg</item>
+        <item name="dCheck">@drawable/b_check</item>
+        <item name="cLcdText">#FF1A1A1A</item>
+        <item name="cLcdDim">#FF8A8578</item>
+        <item name="cRowSelText">#FFFFFFFF</item>
+        <item name="cFav">#FFFF5A1F</item>
+        <item name="cFavOff">#FFB5B0A2</item>
+        <item name="cBtnText">#FF1A1A1A</item>
+        <item name="cBtnOn">#FFFF5A1F</item>
+        <item name="cIcon">#FF1A1A1A</item>
+        <item name="cDanger">#FFC00000</item>
+        <item name="cShadow">#00000000</item>
+        <item name="cScreenText">#FF1E2A12</item>
+        <item name="cTbText">#FF1A1A1A</item>
+        <item name="cTbBg">#00000000</item>
+        <item name="cTbS1">#FFBDB8AA</item>
+        <item name="cTbS2">#FFBDB8AA</item>
+        <item name="cSpecA">#FF1E2A12</item>
+        <item name="cSpecB">#FF1E2A12</item>
+        <item name="cSpecC">#FF1E2A12</item>
+        <item name="rowH">28dp</item>
+        <item name="tbKind">3</item>
+        <item name="specSmooth">false</item>
+        <item name="monoFont">false</item>
+        <item name="lightBars">true</item>
+        <item name="rowNumFmt">%02d</item>
+        <item name="ts16">11sp</item>
+        <item name="ts17">12sp</item>
+        <item name="ts18">12sp</item>
+        <item name="ts19">13sp</item>
+        <item name="ts20">15sp</item>
+        <item name="ts21">13sp</item>
+        <item name="ts22">14sp</item>
+    </style>
     <style name="WText">
         <item name="android:fontFamily">@font/vt323</item>
         <item name="android:textColor">#FF2DFF3A</item>
@@ -286,5 +456,76 @@
         <item name="android:background">?attr/dScreen</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
+    </style>
+    <style name="HText">
+        <item name="android:fontFamily">@font/vt323</item>
+        <item name="android:textColor">?attr/cLcdText</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="HBtn" parent="HText">
+        <item name="android:background">?attr/dBtn</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">?attr/cBtnText</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:letterSpacing">0.06</item>
+    </style>
+    <style name="HSec" parent="HText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#FF2B2118</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_marginBottom">3dp</item>
+        <item name="android:layout_marginStart">2dp</item>
+    </style>
+    <style name="HLcd" parent="HText">
+        <item name="android:background">?attr/dLcd</item>
+        <item name="android:textSize">19sp</item>
+    </style>
+    <style name="HScr" parent="HText">
+        <item name="android:textColor">?attr/cScreenText</item>
+    </style>
+    <style name="HScrBox" parent="HScr">
+        <item name="android:background">?attr/dScreen</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:shadowColor">?attr/cShadow</item>
+        <item name="android:shadowRadius">6</item>
+    </style>
+    <style name="BText">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">?attr/cLcdText</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="BBtn" parent="BText">
+        <item name="android:background">?attr/dBtn</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">?attr/cBtnText</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="BSec" parent="BText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#FFFF5A1F</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:layout_marginStart">2dp</item>
+    </style>
+    <style name="BLcd" parent="BText">
+        <item name="android:background">?attr/dLcd</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+    <style name="BScr">
+        <item name="android:fontFamily">@font/vt323</item>
+        <item name="android:textColor">?attr/cScreenText</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="BScrBox" parent="BScr">
+        <item name="android:background">?attr/dScreen</item>
+        <item name="android:textSize">20sp</item>
     </style>
 </resources>

@@ -106,8 +106,8 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private final TextView[] chips = new TextView[CATS.length];
     private TextView[] sleepPills;
     private TextView themeDropdown;
-    private static final String[] THEME_MODES = {"winamp", "xp"};
-    private static final String[] THEME_LABELS = {"Winamp", "Windows Media Player XP"};
+    private static final String[] THEME_MODES = {"winamp", "xp", "hifi", "braun"};
+    private static final String[] THEME_LABELS = {"Winamp", "Windows Media Player XP", "Hi-Fi Alıcı", "Braun / TE"};
     private static final int[] SLEEP_MINUTES = {0, 15, 30, 60};
 
     // Kanallar
@@ -160,11 +160,11 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         themeId = App.themeOf(this);
-        setTheme("xp".equals(themeId) ? R.style.Theme_Radyo_XP : R.style.Theme_Radyo_Winamp);
+        setTheme(App.styleOf(themeId));
         super.onCreate(savedInstanceState);
         win = Ui.win(this);
         winLand = win && getResources().getBoolean(R.bool.win_land);
-        setContentView("xp".equals(themeId) ? R.layout.activity_xp : R.layout.activity_winamp);
+        setContentView(App.layoutOf(themeId));
         twoPane = win || getResources().getBoolean(R.bool.two_pane);
         setVolumeControlStream(AudioManager.STREAM_MUSIC); // ses tuslari sistem medya sesini ayarlar
         boolean dark = !Ui.flag(this, "lightBars");
@@ -665,6 +665,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
         winCc = findViewById(R.id.winCc);
         winState = findViewById(R.id.winState);
         winSpectrum = findViewById(R.id.winSpectrum);
+        tunerDial = findViewById(R.id.tunerDial);
 
         playBtn.setOnClickListener(v -> { if (!wantsPlayNow()) togglePlay(); });
         pauseBtn.setOnClickListener(v -> { if (wantsPlayNow()) togglePlay(); });
@@ -884,6 +885,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private TextView winTime, winDate, winCc;
     private android.widget.ImageView winState;
     private Spectrum winSpectrum;
+    private TunerDial tunerDial;
     private final java.text.SimpleDateFormat winTimeFmt = new java.text.SimpleDateFormat("HH:mm", Locale.US);
     private final java.text.SimpleDateFormat winDateFmt = new java.text.SimpleDateFormat("EEE dd.MM.yyyy", TR);
     private final Runnable winTick = new Runnable() {
@@ -910,7 +912,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     }
 
     private int statusColor(int res) {
-        return Ui.num(this, "tbKind") == 1 ? Ui.a(this, "cTbText") : c(res);
+        return Ui.num(this, "tbKind") != 0 ? Ui.a(this, "cTbText") : c(res);
     }
 
     private void renderWinLcd(boolean hasItem, boolean wantsPlay, boolean buffering, boolean error, String song) {
@@ -922,6 +924,7 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
             stName.setText("*** " + current.name + " *** " + status + " ***");
         }
         stName.setSelected(true);
+        if (tunerDial != null) tunerDial.setSeed(current == null ? null : current.name);
         playBtn.setActivated(wantsPlay);
         pauseBtn.setActivated(hasItem && !wantsPlay);
         ((android.widget.ImageView) playBtn).setImageTintList(

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/c_bg"
+    android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:padding="5dp">
+        <include android:id="@+id/screenPlayer" layout="@layout/h_player" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="5dp" android:layout_weight="1">
+            <include android:id="@+id/screenChannels" layout="@layout/w_screen_channels" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <include android:id="@+id/screenFavorites" layout="@layout/w_screen_favorites" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+            <include android:id="@+id/screenSettings" layout="@layout/w_screen_settings" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/bottomNav" android:layout_width="match_parent" android:layout_height="68dp" android:background="?attr/dNav" android:orientation="horizontal" android:paddingStart="4dp" android:paddingTop="6dp" android:paddingEnd="4dp" android:paddingBottom="4dp" />
+</LinearLayout>

@@ -47,6 +47,19 @@ public class WinTitleBar extends LinearLayout {
             }
             return;
         }
+        if (Ui.num(c, "tbKind") >= 2) { // Hi-Fi / Braun: yazi + ince cizgi
+            setPadding(Ui.dp(c, 2), 0, Ui.dp(c, 2), 0);
+            addView(chip(c, tf, title == null ? "" : title, tcol, 15, 2f, View.NO_ID));
+            View line = new View(c);
+            line.setBackgroundColor(Ui.a(c, "cTbS1"));
+            LayoutParams llp = new LayoutParams(0, Ui.dp(c, 1), 1);
+            llp.setMargins(Ui.dp(c, 6), 0, Ui.dp(c, 6), 0);
+            addView(line, llp);
+            if (right != null || rightId != View.NO_ID) {
+                addView(chip(c, tf, right == null ? "" : right, tcol, 14, 1f, rightId));
+            }
+            return;
+        }
         addView(chip(c, tf, title == null ? "" : title, tcol, 15, 2f, View.NO_ID));
         View stripes = new StripeView(c);
         LayoutParams lp = new LayoutParams(0, Ui.dp(c, 13), 1);

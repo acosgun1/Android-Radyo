@@ -10,8 +10,8 @@ android {
         applicationId "com.sade.radyo"
         minSdk 24
         targetSdk 34
-        versionCode 19
-        versionName "2.1-beta1"
+        versionCode 20
+        versionName "2.1-beta2"
     }
 
     buildTypes {

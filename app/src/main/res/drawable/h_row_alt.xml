@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android"><item android:state_activated="true" android:drawable="@drawable/h_row_cur"/><item><shape><solid android:color="#FF19130B"/></shape></item></selector>

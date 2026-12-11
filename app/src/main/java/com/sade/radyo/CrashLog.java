@@ -42,7 +42,7 @@ final class CrashLog {
                     out.write(text.getBytes(StandardCharsets.UTF_8));
                 }
                 // Winamp acilista cokerse uygulamaya girilebilsin diye temayi sifirla
-                if ("xp".equals(theme)) {
+                if (!"winamp".equals(theme)) {
                     sp.edit().putString("theme", "winamp").putBoolean("winamp_crashed", true).commit();
                 }
             } catch (Throwable ignored) { }

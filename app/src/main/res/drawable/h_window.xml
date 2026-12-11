@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item><shape><gradient android:angle="0" android:startColor="#FF7A4A2A" android:centerColor="#FF5A351C" android:endColor="#FF4A2C16"/><corners android:radius="6dp"/></shape></item><item android:left="6dp" android:right="6dp" android:top="3dp" android:bottom="3dp"><shape><gradient android:angle="270" android:startColor="#FFDADDE1" android:endColor="#FFA4A8AF"/><corners android:radius="2dp"/></shape></item></layer-list>
