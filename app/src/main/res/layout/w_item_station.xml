@@ -12,8 +12,8 @@
         <TextView android:id="@+id/icon" android:layout_width="wrap_content" android:layout_height="wrap_content" />
         <ImageView android:id="@+id/logo" android:layout_width="1dp" android:layout_height="1dp" />
     </FrameLayout>
-    <TextView android:id="@+id/num" style="@style/W.Text" android:layout_width="30dp" android:layout_height="wrap_content" android:alpha="0.65" android:gravity="end" android:textSize="22sp" />
-    <TextView android:id="@+id/name" style="@style/W.Text" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:textSize="22sp" />
-    <TextView android:id="@+id/tag" style="@style/W.Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:alpha="0.75" android:textSize="19sp" />
-    <TextView android:id="@+id/star" style="@style/W.Text" android:layout_width="26dp" android:layout_height="match_parent" android:gravity="center" android:text="★" android:textColor="#FFFFD02D" android:textSize="21sp" />
+    <TextView android:id="@+id/num" style="@style/WText" android:layout_width="30dp" android:layout_height="wrap_content" android:alpha="0.65" android:gravity="end" android:textSize="22sp" />
+    <TextView android:id="@+id/name" style="@style/WText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:textSize="22sp" />
+    <TextView android:id="@+id/tag" style="@style/WText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:alpha="0.75" android:textSize="19sp" />
+    <TextView android:id="@+id/star" style="@style/WText" android:layout_width="26dp" android:layout_height="match_parent" android:gravity="center" android:text="★" android:textColor="#FFFFD02D" android:textSize="21sp" />
 </LinearLayout>
