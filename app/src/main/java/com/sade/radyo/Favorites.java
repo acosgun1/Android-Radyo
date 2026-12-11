@@ -64,6 +64,31 @@ public class Favorites {
         if (changed) save();
     }
 
+    private boolean hasUrl(String url) {
+        for (Station s : map.values()) if (s.url.equalsIgnoreCase(url)) return true;
+        return false;
+    }
+
+    /** Mevcut favorilere ekler (ayni id ya da adres varsa atlar); eklenen sayisini dondurur. */
+    public int addAll(List<Station> list) {
+        int added = 0;
+        for (Station s : list) {
+            if (map.containsKey(s.id) || hasUrl(s.url)) continue;
+            map.put(s.id, s);
+            added++;
+        }
+        if (added > 0) save();
+        return added;
+    }
+
+    /** Listeyi verilenle degistirir (tekrarlar atlanir); kalan sayiyi dondurur. */
+    public int replaceAll(List<Station> list) {
+        map.clear();
+        int n = addAll(list);
+        save();
+        return n;
+    }
+
     public void clear() {
         map.clear();
         save();

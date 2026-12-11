@@ -1,6 +1,28 @@
 package com.sade.radyo;
 
 import android.Manifest;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.pm.PackageInfo;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
+import android.text.TextUtils;
+import android.widget.ScrollView;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.FileProvider;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -114,6 +136,10 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
     private List<Station> playContext = new ArrayList<>();
     private boolean autoplayChecked = false;
     private boolean twoPane;
+    private final ActivityResultLauncher<String[]> importPicker =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) importFavorites(uri);
+            });
     private View miniPlayer;
     private TextView miniName, miniStatus, miniPlay, miniIcon;
     private android.widget.ImageView miniLogo;
@@ -946,6 +972,256 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
                 .show();
     }
 
+    // ================= Favori disa/ice aktar =================
+
+    private void refreshFavoriteViews() {
+        adapter.notifyDataSetChanged();
+        renderFavButton();
+        renderFavorites();
+    }
+
+    private void exportFavorites() {
+        final List<Station> favs = favorites.all();
+        if (favs.isEmpty()) {
+            Toast.makeText(this, "Dışa aktarılacak favori yok", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        io.execute(() -> {
+            try {
+                File base = getExternalFilesDir(null);
+                File dir = new File(base != null ? base : getFilesDir(), "exports");
+                if (!dir.exists() && !dir.mkdirs()) throw new Exception("Klasör oluşturulamadı");
+                String name = "SadeRadyo-favoriler-"
+                        + new SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(new Date()) + ".csv";
+                File f = new File(dir, name);
+                try (OutputStream out = new java.io.FileOutputStream(f)) {
+                    out.write(Csv.toCsv(favs).getBytes(StandardCharsets.UTF_8));
+                }
+                Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f);
+                main.post(() -> shareCsv(uri, name, favs.size()));
+            } catch (Exception e) {
+                main.post(() -> Toast.makeText(this, "Dışa aktarılamadı: " + e.getMessage(),
+                        Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    private void shareCsv(Uri uri, String name, int count) {
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/csv");
+        send.putExtra(Intent.EXTRA_STREAM, uri);
+        send.putExtra(Intent.EXTRA_SUBJECT, "Sade Radyo favorileri");
+        send.setClipData(ClipData.newRawUri(name, uri));
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Toast.makeText(this, count + " favori kaydedildi, paylaşım menüsü açılıyor", Toast.LENGTH_SHORT).show();
+        startActivity(Intent.createChooser(send, "Favorileri paylaş"));
+    }
+
+    private void importFavorites(Uri uri) {
+        io.execute(() -> {
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new Exception("Dosya açılamadı");
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n, total = 0;
+                while ((n = in.read(buf)) > 0) {
+                    total += n;
+                    if (total > 5_000_000) throw new Exception("Dosya çok büyük");
+                    bo.write(buf, 0, n);
+                }
+                final List<Station> list = Csv.parse(new String(bo.toByteArray(), StandardCharsets.UTF_8));
+                main.post(() -> confirmImport(list));
+            } catch (Exception e) {
+                main.post(() -> Toast.makeText(this, "İçe aktarılamadı: " + e.getMessage(),
+                        Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    private void confirmImport(List<Station> list) {
+        if (list.isEmpty()) {
+            Toast.makeText(this, "Dosyada geçerli kanal bulunamadı (Ad ve URL sütunları gerekir)",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        int existing = favorites.all().size();
+        androidx.appcompat.app.AlertDialog.Builder b = new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("📥 Favorileri içe aktar")
+                .setMessage(list.size() + " kanal bulundu." + (existing > 0
+                        ? "\nŞu an " + existing + " favoriniz var." : ""))
+                .setNegativeButton("Vazgeç", null)
+                .setPositiveButton(existing > 0 ? "Listeye ekle" : "İçe aktar", (d, w) -> {
+                    int added = favorites.addAll(list);
+                    refreshFavoriteViews();
+                    Toast.makeText(this, added + " yeni favori eklendi"
+                            + (added < list.size() ? " (" + (list.size() - added) + " tanesi zaten vardı)" : ""),
+                            Toast.LENGTH_LONG).show();
+                });
+        if (existing > 0) {
+            b.setNeutralButton("Listeyi değiştir", (d, w) -> {
+                int n = favorites.replaceAll(list);
+                refreshFavoriteViews();
+                Toast.makeText(this, "Favori listesi değiştirildi (" + n + " kanal)", Toast.LENGTH_LONG).show();
+            });
+        }
+        b.show();
+    }
+
+    // ================= Hakkinda =================
+
+    private static final String CONTACT_EMAIL = "abdullahcosgun@live.com";
+
+    private Map<String, String> diagnostics() {
+        LinkedHashMap<String, String> m = new LinkedHashMap<>();
+        String ver = "?";
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            long code = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+            ver = pi.versionName + " (" + code + ")";
+        } catch (Exception ignored) { }
+        Configuration cfg = getResources().getConfiguration();
+        boolean land = cfg.orientation == Configuration.ORIENTATION_LANDSCAPE;
+        boolean dark = (cfg.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        m.put("Sürüm", ver);
+        m.put("Paket", getPackageName());
+        m.put("Cihaz", Build.MANUFACTURER + " " + Build.MODEL);
+        m.put("Android", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
+        if (Build.VERSION.SDK_INT >= 23) m.put("Güvenlik yaması", Build.VERSION.SECURITY_PATCH);
+        m.put("Ekran", cfg.screenWidthDp + " × " + cfg.screenHeightDp + " dp, " + cfg.densityDpi + " dpi");
+        m.put("Düzen", (twoPane ? "İki panelli" : "Tek panel") + ", " + (land ? "yatay" : "dikey"));
+        m.put("Tema", settings.getString("theme", "system") + (dark ? " (şu an koyu)" : " (şu an açık)"));
+        m.put("Oynatıcı", "AndroidX Media3 1.4.1 (ExoPlayer)");
+        m.put("Kanal kaynağı", "radio-browser.info");
+        m.put("Ülke", Countries.name(country) + " (" + country + ")");
+        m.put("Listedeki kanal", String.valueOf(allStations.size()));
+        m.put("Favori sayısı", String.valueOf(favorites.all().size()));
+        m.put("Ağ", networkType());
+        m.put("Pil kısıtlaması", batteryUnrestricted() ? "Kapalı (arka planda sorunsuz)" : "Açık (arka planda kesilebilir)");
+        m.put("Bildirimler", NotificationManagerCompat.from(this).areNotificationsEnabled() ? "Açık" : "Kapalı");
+        m.put("Çalan kanal", current != null ? current.name : "-");
+        if (current != null) {
+            m.put("Yayın biçimi", current.codecText());
+            m.put("Yayın adresi", current.url);
+        }
+        String state = "Bağlı değil";
+        if (controller != null) {
+            switch (controller.getPlaybackState()) {
+                case Player.STATE_IDLE: state = "Boşta"; break;
+                case Player.STATE_BUFFERING: state = "Yükleniyor"; break;
+                case Player.STATE_READY: state = controller.isPlaying() ? "Çalıyor" : "Hazır"; break;
+                default: state = "Bitti"; break;
+            }
+            if (controller.getPlayerError() != null) state += " — hata: " + controller.getPlayerError().getErrorCodeName();
+        }
+        m.put("Oynatıcı durumu", state);
+        return m;
+    }
+
+    private String networkType() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
+            if (nc == null) return "Bağlantı yok";
+            if (nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return "Wi-Fi";
+            if (nc.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return "Mobil veri";
+            if (nc.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) return "Ethernet";
+            return "Bağlı";
+        } catch (Exception e) {
+            return "Bilinmiyor";
+        }
+    }
+
+    private String diagnosticsText() {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, String> e : diagnostics().entrySet()) {
+            sb.append(e.getKey()).append(": ").append(e.getValue()).append('\n');
+        }
+        return sb.toString();
+    }
+
+    private TextView aboutText(String text, int sp, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        return t;
+    }
+
+    private void showAbout() {
+        ScrollView sv = new ScrollView(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Ui.dp(this, 20);
+        box.setPadding(pad, Ui.dp(this, 16), pad, Ui.dp(this, 4));
+        sv.addView(box);
+
+        Map<String, String> info = diagnostics();
+        box.addView(aboutText("📻 Sade Radyo", 22, c(R.color.text), true));
+        TextView ver = aboutText("Sürüm " + info.get("Sürüm"), 13, c(R.color.t9e), false);
+        ver.setPadding(0, Ui.dp(this, 2), 0, Ui.dp(this, 14));
+        box.addView(ver);
+
+        TextView h1 = aboutText("TEKNİK BİLGİLER", 11, c(R.color.o2), true);
+        h1.setLetterSpacing(0.055f);
+        box.addView(h1);
+        for (Map.Entry<String, String> e : info.entrySet()) {
+            if (e.getKey().equals("Sürüm")) continue;
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
+            TextView k = aboutText(e.getKey(), 12, c(R.color.t9e), false);
+            TextView v = aboutText(e.getValue(), 12.5f > 0 ? 13 : 13, c(R.color.text), false);
+            v.setTextIsSelectable(true);
+            row.addView(k, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.42f));
+            row.addView(v, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.58f));
+            box.addView(row);
+        }
+
+        TextView h2 = aboutText("İLETİŞİM", 11, c(R.color.o2), true);
+        h2.setLetterSpacing(0.055f);
+        h2.setPadding(0, Ui.dp(this, 16), 0, Ui.dp(this, 4));
+        box.addView(h2);
+        TextView mail = aboutText("✉️ " + CONTACT_EMAIL, 16, c(R.color.o2), true);
+        mail.setPaintFlags(mail.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+        mail.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 4));
+        mail.setOnClickListener(v -> sendMail());
+        box.addView(mail);
+        TextView hint = aboutText("Dokununca e-posta açılır; cihaz bilgileri iletiye eklenir.", 11, c(R.color.t88), false);
+        hint.setPadding(0, 0, 0, Ui.dp(this, 8));
+        box.addView(hint);
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setView(sv)
+                .setNeutralButton("Bilgileri kopyala", (d, w) -> {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(ClipData.newPlainText("Sade Radyo bilgileri", diagnosticsText()));
+                        Toast.makeText(this, "Bilgiler panoya kopyalandı", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setPositiveButton("Kapat", null)
+                .show();
+    }
+
+    private void sendMail() {
+        String ver = diagnostics().get("Sürüm");
+        String body = "\n\n\n— — —\nCihaz ve uygulama bilgileri (sorunu bulmamıza yardımcı olur, lütfen silmeyin):\n"
+                + diagnosticsText();
+        Intent mail = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"));
+        mail.putExtra(Intent.EXTRA_EMAIL, new String[]{CONTACT_EMAIL});
+        mail.putExtra(Intent.EXTRA_SUBJECT, "Sade Radyo geri bildirimi (v" + ver + ")");
+        mail.putExtra(Intent.EXTRA_TEXT, body);
+        try {
+            startActivity(mail);
+        } catch (ActivityNotFoundException e) {
+            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("E-posta", CONTACT_EMAIL));
+            Toast.makeText(this, "E-posta uygulaması bulunamadı. Adres panoya kopyalandı.",
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
     // ================= Ayarlar =================
 
     private void setupSettings() {
@@ -986,6 +1262,10 @@ public class MainActivity extends AppCompatActivity implements StationAdapter.Li
                 openBatterySettings();
             }
         });
+
+        findViewById(R.id.exportRow).setOnClickListener(v -> exportFavorites());
+        findViewById(R.id.importRow).setOnClickListener(v -> importPicker.launch(new String[]{"*/*"}));
+        findViewById(R.id.aboutRow).setOnClickListener(v -> showAbout());
 
         findViewById(R.id.resetFavs).setOnClickListener(v -> {
             favorites.clear();

@@ -30,35 +30,35 @@
         android:scrollbars="none">
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
+            android:layout_height="match_parent"
+            android:gravity="center"
             android:orientation="vertical"
             android:paddingStart="16dp"
-            android:paddingTop="8dp"
+            android:paddingTop="4dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="8dp">
+            android:paddingBottom="4dp">
 
             <FrameLayout
-                android:layout_width="136dp"
-                android:layout_height="136dp">
+                android:layout_width="104dp"
+                android:layout_height="104dp">
                 <View
                     android:id="@+id/discGlow"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />
                 <TextView
                     android:id="@+id/disc"
-                    android:layout_width="100dp"
-                    android:layout_height="100dp"
+                    android:layout_width="78dp"
+                    android:layout_height="78dp"
                     android:layout_gravity="center"
                     android:gravity="center"
                     android:text="📻"
-                    android:textSize="42sp" />
+                    android:textSize="32sp" />
                 <ImageView
                     android:id="@+id/discLogo"
-                    android:layout_width="72dp"
-                    android:layout_height="72dp"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
                     android:layout_gravity="center"
-                    android:padding="6dp"
+                    android:padding="4dp"
                     android:scaleType="fitCenter" />
             </FrameLayout>
 
@@ -86,45 +86,46 @@
                 android:id="@+id/stTrack"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/bg_rds"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:paddingStart="14dp"
-                android:paddingTop="5dp"
+                android:paddingTop="4dp"
                 android:paddingEnd="14dp"
-                android:paddingBottom="5dp"
+                android:paddingBottom="4dp"
                 android:textColor="@color/purple_text"
                 android:textSize="12sp" />
             <TextView
                 android:id="@+id/stCodec"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:visibility="gone"
+                android:layout_marginTop="0dp"
                 android:textColor="@color/t77"
                 android:textSize="10sp" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
                 android:clipChildren="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
                 <TextView
                     android:id="@+id/prevBtn"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/bg_ctrl"
                     android:gravity="center"
                     android:text="⏮️"
                     android:textSize="17sp" />
                 <TextView
                     android:id="@+id/playBtn"
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:layout_marginStart="20dp"
-                    android:layout_marginEnd="20dp"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
                     android:background="@drawable/bg_play"
                     android:elevation="8dp"
                     android:gravity="center"
@@ -133,8 +134,8 @@
                     android:textSize="26sp" />
                 <TextView
                     android:id="@+id/nextBtn"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/bg_ctrl"
                     android:gravity="center"
                     android:text="⏭️"
@@ -145,12 +146,12 @@
                 android:id="@+id/favBtn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:fontFamily="sans-serif-medium"
                 android:paddingStart="18dp"
-                android:paddingTop="7dp"
+                android:paddingTop="5dp"
                 android:paddingEnd="18dp"
-                android:paddingBottom="7dp"
+                android:paddingBottom="5dp"
                 android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
