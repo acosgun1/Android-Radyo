@@ -17,6 +17,8 @@ android {
     buildTypes {
         release {
             minifyEnabled false
+            // Beta ayri uygulama olarak kurulur (ana surumun ustune yazmaz). main'e alirken kaldirilacak.
+            applicationIdSuffix '.winamp'
             // Kolay kurulum icin release de debug anahtariyla imzalanir
             signingConfig signingConfigs.debug
         }
