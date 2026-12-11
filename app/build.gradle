@@ -10,12 +10,13 @@ android {
         applicationId "com.sade.radyo"
         minSdk 24
         targetSdk 34
-        versionCode 18
-        versionName "2.0"
+        versionCode 19
+        versionName "2.1-beta1"
     }
 
     buildTypes {
         release {
+            applicationIdSuffix '.temalar'
             minifyEnabled false
             // Kolay kurulum icin release de debug anahtariyla imzalanir
             signingConfig signingConfigs.debug

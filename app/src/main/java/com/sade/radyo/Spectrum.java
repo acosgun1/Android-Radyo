@@ -55,9 +55,12 @@ public class Spectrum extends View {
 
     @Override
     protected void onSizeChanged(int w, int hgt, int ow, int oh) {
-        paint.setShader(new LinearGradient(0, 0, 0, hgt,
-                new int[]{0xFFFF3B2D, 0xFFFF3B2D, 0xFFFFD02D, 0xFFFFD02D, 0xFF2DFF3A, 0xFF2DFF3A},
-                new float[]{0f, 0.15f, 0.15f, 0.4f, 0.4f, 1f}, Shader.TileMode.CLAMP));
+        Context c = getContext();
+        int a = Ui.a(c, "cSpecA"), b = Ui.a(c, "cSpecB"), d = Ui.a(c, "cSpecC");
+        paint.setShader(Ui.flag(c, "specSmooth")
+                ? new LinearGradient(0, 0, 0, hgt, new int[]{a, b, d}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP)
+                : new LinearGradient(0, 0, 0, hgt, new int[]{a, a, b, b, d, d},
+                        new float[]{0f, 0.15f, 0.15f, 0.4f, 0.4f, 1f}, Shader.TileMode.CLAMP));
     }
 
     @Override

@@ -54,7 +54,7 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new Holder(LayoutInflater.from(parent.getContext()).inflate(Ui.win(parent.getContext()) ? R.layout.w_item_station : R.layout.item_station, parent, false));
+        return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.w_item_station, parent, false));
     }
 
     @Override
@@ -64,39 +64,15 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
         boolean playing = s.id.equals(currentId);
         boolean fav = favorites.contains(s);
 
-        boolean win = Ui.win(c);
-        if (win) {
-            h.card.setActivated(playing);
-            if (h.num != null) h.num.setText((position + 1) + ".");
-            h.name.setText(s.name);
-            h.name.setTextColor(playing ? 0xFFFFFFFF : Winamp.GREEN);
-            h.tag.setText(playing ? "\u25BA" : s.cc.toUpperCase(java.util.Locale.ROOT));
-            h.tag.setTextColor(playing ? 0xFFFFFFFF : Winamp.GREEN);
-            h.star.setText(fav ? "\u2605" : "\u2606");
-            h.star.setTextColor(fav ? Winamp.YELLOW : Winamp.DIM);
-            h.card.setOnClickListener(v -> listener.onStationClick(s));
-            h.star.setOnClickListener(v -> listener.onFavoriteClick(s));
-            return;
-        }
-        h.card.setBackground(playing
-                ? (win ? Ui.box(c, 0xFF0A246A, 0, 1, 0xFF0A246A)
-                : Ui.hGradient(c, 0x2EFF5722, Ui.c(c, R.color.card), 12, 1, 0xFFFF5722))
-                : Ui.box(c, Ui.c(c, R.color.card), 12, 1, Ui.c(c, R.color.line)));
-        h.iconBox.setBackground(Ui.box(c, playing ? 0x38FF5722 : Ui.c(c, R.color.box), 10, 0, 0));
-        h.icon.setText(playing ? "📊" : s.icon());
-        Ui.loadLogo(h.logo, s, ok -> h.icon.setVisibility(ok ? View.GONE : View.VISIBLE));
-
+        h.card.setBackgroundResource(Ui.res(c, position % 2 == 1 ? "dRowAlt" : "dRow"));
+        h.card.setActivated(playing);
+        if (h.num != null) h.num.setText(String.format(java.util.Locale.ROOT, Ui.str(c, "rowNumFmt", "%d."), position + 1));
         h.name.setText(s.name);
-        h.name.setTextColor(playing ? Ui.c(c, R.color.o3) : Ui.c(c, R.color.text));
-        h.name.setTypeface(playing ? Typeface.DEFAULT_BOLD : Typeface.create("sans-serif-medium", Typeface.NORMAL));
-
-        String t = showCountry && !s.cc.isEmpty() ? Countries.flag(s.cc) + " " + s.tagText() : s.tagText();
-        h.tag.setText(playing ? "● Canlı • " + t : t);
-        h.tag.setTextColor(playing ? Ui.c(c, R.color.green) : Ui.c(c, R.color.t9e));
-
-        h.star.setText(fav ? "★" : "☆");
-        h.star.setTextColor(fav ? Ui.c(c, R.color.star) : Ui.c(c, R.color.star_off));
-
+        h.name.setTextColor(playing ? Ui.a(c, "cRowSelText") : Ui.a(c, "cLcdText"));
+        h.tag.setText(playing ? "\u25BA" : s.cc.toUpperCase(java.util.Locale.ROOT));
+        h.tag.setTextColor(playing ? Ui.a(c, "cRowSelText") : Ui.a(c, "cLcdText"));
+        h.star.setText(fav ? "\u2605" : "\u2606");
+        h.star.setTextColor(fav ? Ui.a(c, "cFav") : Ui.a(c, "cFavOff"));
         h.card.setOnClickListener(v -> listener.onStationClick(s));
         h.star.setOnClickListener(v -> listener.onFavoriteClick(s));
     }

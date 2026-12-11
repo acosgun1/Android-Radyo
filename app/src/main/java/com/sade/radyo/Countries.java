@@ -21,14 +21,6 @@ final class Countries {
             {"MA", "Fas"}, {"DZ", "Cezayir"}, {"ZA", "Güney Afrika"}, {"KG", "Kırgızistan"}
     };
 
-    static String flag(String cc) {
-        if ("ALL".equals(cc)) return "🌍";
-        if (cc == null || cc.length() != 2) return "🌐";
-        int a = Character.codePointAt(cc, 0) - 'A' + 0x1F1E6;
-        int b = Character.codePointAt(cc, 1) - 'A' + 0x1F1E6;
-        return new String(Character.toChars(a)) + new String(Character.toChars(b));
-    }
-
     static String name(String cc) {
         for (String[] c : LIST) if (c[0].equals(cc)) return c[1];
         return cc;

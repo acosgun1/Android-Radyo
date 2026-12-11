@@ -19,7 +19,9 @@ public class WinTitleBar extends LinearLayout {
         super(c, attrs);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        Typeface tf = ResourcesCompat.getFont(c, R.font.vt323);
+        Typeface tf = Ui.tf(c, false);
+        boolean xp = Ui.num(c, "tbKind") == 1;
+        int tcol = Ui.a(c, "cTbText");
         String title = "", right = null;
         int rightId = View.NO_ID;
         if (attrs != null) {
@@ -29,13 +31,29 @@ public class WinTitleBar extends LinearLayout {
             rightId = a.getResourceId(R.styleable.WinTitleBar_rightId, View.NO_ID);
             a.recycle();
         }
-        addView(chip(c, tf, title == null ? "" : title, 0xFFE8ECF5, 15, 2f, View.NO_ID));
+        if (xp) { // Windows XP (Luna) mavi baslik cubugu
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{0xFF3C8CF4, 0xFF0A5BD8, 0xFF0A4BC0});
+            float r = Ui.dp(c, 5);
+            g.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+            setBackground(g);
+            setPadding(Ui.dp(c, 4), Ui.dp(c, 3), Ui.dp(c, 4), Ui.dp(c, 3));
+            TextView t = chip(c, Typeface.DEFAULT_BOLD, title == null ? "" : title, tcol, 13, 0f, View.NO_ID);
+            t.setShadowLayer(1, 1, 1, 0xFF0A246A);
+            addView(t, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+            if (right != null || rightId != View.NO_ID) {
+                addView(chip(c, Typeface.DEFAULT, right == null ? "" : right, tcol, 12, 0f, rightId));
+            }
+            return;
+        }
+        addView(chip(c, tf, title == null ? "" : title, tcol, 15, 2f, View.NO_ID));
         View stripes = new StripeView(c);
         LayoutParams lp = new LayoutParams(0, Ui.dp(c, 13), 1);
         lp.setMargins(Ui.dp(c, 2), 0, Ui.dp(c, 2), 0);
         addView(stripes, lp);
         if (right != null || rightId != View.NO_ID) {
-            addView(chip(c, tf, right == null ? "" : right, 0xFFE8ECF5, 14, 1f, rightId));
+            addView(chip(c, tf, right == null ? "" : right, tcol, 14, 1f, rightId));
         }
     }
 
@@ -49,7 +67,7 @@ public class WinTitleBar extends LinearLayout {
         t.setLetterSpacing(spacing / 15f);
         t.setSingleLine(true);
         t.setIncludeFontPadding(false);
-        t.setBackgroundColor(0xFF2B303D);
+        t.setBackgroundColor(Ui.a(c, "cTbBg"));
         t.setPadding(Ui.dp(c, 6), Ui.dp(c, 1), Ui.dp(c, 6), Ui.dp(c, 1));
         return t;
     }

@@ -33,7 +33,7 @@ final class CrashLog {
                     ver = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName;
                 } catch (Exception ignored) { }
                 SharedPreferences sp = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE);
-                String theme = sp.getString("theme", "system");
+                String theme = sp.getString("theme", "winamp");
                 String text = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date())
                         + "\nSürüm: " + ver + "\nTema: " + theme + "\nCihaz: " + Build.MANUFACTURER + " "
                         + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT
@@ -42,8 +42,8 @@ final class CrashLog {
                     out.write(text.getBytes(StandardCharsets.UTF_8));
                 }
                 // Winamp acilista cokerse uygulamaya girilebilsin diye temayi sifirla
-                if ("winamp".equals(theme)) {
-                    sp.edit().putString("theme", "system").putBoolean("winamp_crashed", true).commit();
+                if ("xp".equals(theme)) {
+                    sp.edit().putString("theme", "winamp").putBoolean("winamp_crashed", true).commit();
                 }
             } catch (Throwable ignored) { }
             if (prev != null) prev.uncaughtException(t, e);

@@ -10,13 +10,16 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         CrashLog.install(this);
-        applyTheme(getSharedPreferences("settings", Context.MODE_PRIVATE).getString("theme", "system"));
+        applyTheme(themeOf(this));
     }
 
-    /** "system" | "dark" | "light" | "winamp" */
+    /** Kayitli tema: "winamp" | "xp". Eski (sistem/acik/koyu) degerler Winamp'a doner. */
+    static String themeOf(Context c) {
+        String t = c.getSharedPreferences("settings", Context.MODE_PRIVATE).getString("theme", "winamp");
+        return "xp".equals(t) ? "xp" : "winamp";
+    }
+
     static void applyTheme(String mode) {
-        AppCompatDelegate.setDefaultNightMode(("dark".equals(mode) || "winamp".equals(mode)) ? AppCompatDelegate.MODE_NIGHT_YES
-                : "light".equals(mode) ? AppCompatDelegate.MODE_NIGHT_NO
-                : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+        AppCompatDelegate.setDefaultNightMode("xp".equals(mode) ? AppCompatDelegate.MODE_NIGHT_NO : AppCompatDelegate.MODE_NIGHT_YES);
     }
 }

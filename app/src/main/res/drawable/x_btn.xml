@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android"><item android:state_pressed="true" android:drawable="@drawable/x_btn_down"/><item android:state_activated="true" android:drawable="@drawable/x_btn_act"/><item android:drawable="@drawable/x_btn_up"/></selector>

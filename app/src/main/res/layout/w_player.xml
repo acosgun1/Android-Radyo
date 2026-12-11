@@ -2,38 +2,38 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/w_window"
+    android:background="?attr/dWindow"
     android:orientation="vertical"
     android:padding="5dp">
 
     <com.sade.radyo.WinTitleBar android:layout_width="match_parent" android:layout_height="wrap_content" app:title="SADE RADYO" app:right="● CANLI" app:rightId="@+id/liveStatus" />
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="78dp" android:layout_marginTop="4dp" android:orientation="horizontal">
-        <LinearLayout android:layout_width="166dp" android:layout_height="match_parent" android:background="@drawable/w_lcd" android:orientation="vertical" android:paddingStart="8dp" android:paddingTop="9dp" android:paddingEnd="4dp">
+        <LinearLayout android:layout_width="166dp" android:layout_height="match_parent" android:background="?attr/dScreen" android:orientation="vertical" android:paddingStart="8dp" android:paddingTop="9dp" android:paddingEnd="4dp">
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                <ImageView android:id="@+id/winState" android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/w_ic_pause" android:tint="#FF2DFF3A" />
-                <TextView android:id="@+id/winTime" style="@style/WText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:fontFamily="@font/dseg7" android:text="00:00" android:textSize="30sp" android:shadowColor="#FF1FB02A" android:shadowRadius="8" />
+                <ImageView android:id="@+id/winState" android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/w_ic_pause" android:tint="?attr/cScreenText" />
+                <TextView android:id="@+id/winTime" style="?attr/tScr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:fontFamily="@font/dseg7" android:text="00:00" android:textSize="30sp" android:shadowColor="?attr/cShadow" android:shadowRadius="8" />
             </LinearLayout>
-            <TextView android:id="@+id/winDate" style="@style/WText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:letterSpacing="0.1" android:text="" android:textSize="19sp" android:maxLines="1" />
+            <TextView android:id="@+id/winDate" style="?attr/tScr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:letterSpacing="0.1" android:text="" android:textSize="?attr/ts19" android:maxLines="1" />
         </LinearLayout>
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="4dp" android:layout_weight="1" android:background="@drawable/w_lcd" android:padding="8dp">
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="4dp" android:layout_weight="1" android:background="?attr/dScreen" android:padding="8dp">
             <com.sade.radyo.Spectrum android:id="@+id/winSpectrum" android:layout_width="match_parent" android:layout_height="match_parent" />
         </FrameLayout>
     </LinearLayout>
 
-    <TextView android:id="@+id/stName" style="@style/WLcd" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:ellipsize="marquee" android:marqueeRepeatLimit="marquee_forever" android:paddingStart="9dp" android:paddingTop="3dp" android:paddingEnd="9dp" android:paddingBottom="3dp" android:scrollHorizontally="true" android:singleLine="true" android:text="Kanal seçilmedi" android:textSize="20sp" />
+    <TextView android:id="@+id/stName" style="?attr/tScrBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:ellipsize="marquee" android:marqueeRepeatLimit="marquee_forever" android:paddingStart="9dp" android:paddingTop="3dp" android:paddingEnd="9dp" android:paddingBottom="3dp" android:scrollHorizontally="true" android:singleLine="true" android:text="Kanal seçilmedi" android:textSize="?attr/ts20" />
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:background="@drawable/w_lcd" android:orientation="horizontal" android:paddingStart="9dp" android:paddingTop="3dp" android:paddingEnd="9dp" android:paddingBottom="3dp">
-        <TextView android:id="@+id/stCodec" style="@style/WText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:singleLine="true" android:textSize="17sp" />
-        <TextView android:id="@+id/winCc" style="@style/WText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="17sp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:background="?attr/dScreen" android:orientation="horizontal" android:paddingStart="9dp" android:paddingTop="3dp" android:paddingEnd="9dp" android:paddingBottom="3dp">
+        <TextView android:id="@+id/stCodec" style="?attr/tScr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:singleLine="true" android:textSize="?attr/ts17" />
+        <TextView android:id="@+id/winCc" style="?attr/tScr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="?attr/ts17" />
     </LinearLayout>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
-        <ImageView android:id="@+id/prevBtn" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="@drawable/w_btn" android:padding="12dp" android:scaleType="fitCenter" android:src="@drawable/w_ic_prev" android:tint="#FFE8ECF5" />
-        <ImageView android:id="@+id/playBtn" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="@drawable/w_btn" android:padding="12dp" android:scaleType="fitCenter" android:src="@drawable/w_ic_play" android:tint="#FFE8ECF5" android:layout_marginStart="3dp"/>
-        <ImageView android:id="@+id/pauseBtn" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="@drawable/w_btn" android:padding="12dp" android:scaleType="fitCenter" android:src="@drawable/w_ic_pause" android:tint="#FFE8ECF5" android:layout_marginStart="3dp"/>
-        <ImageView android:id="@+id/nextBtn" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="@drawable/w_btn" android:padding="12dp" android:scaleType="fitCenter" android:src="@drawable/w_ic_next" android:tint="#FFE8ECF5" android:layout_marginStart="3dp"/>
-        <ImageView android:id="@+id/favBtn" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="@drawable/w_btn" android:padding="12dp" android:scaleType="fitCenter" android:src="@drawable/w_ic_star" android:tint="#FFE8ECF5" android:layout_marginStart="3dp"/>
+        <ImageView android:id="@+id/prevBtn" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="?attr/dBtn" android:padding="12dp" android:scaleType="fitCenter" android:src="@drawable/w_ic_prev" android:tint="?attr/cIcon" />
+        <ImageView android:id="@+id/playBtn" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="?attr/dBtn" android:padding="12dp" android:scaleType="fitCenter" android:src="@drawable/w_ic_play" android:tint="?attr/cIcon" android:layout_marginStart="3dp"/>
+        <ImageView android:id="@+id/pauseBtn" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="?attr/dBtn" android:padding="12dp" android:scaleType="fitCenter" android:src="@drawable/w_ic_pause" android:tint="?attr/cIcon" android:layout_marginStart="3dp"/>
+        <ImageView android:id="@+id/nextBtn" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="?attr/dBtn" android:padding="12dp" android:scaleType="fitCenter" android:src="@drawable/w_ic_next" android:tint="?attr/cIcon" android:layout_marginStart="3dp"/>
+        <ImageView android:id="@+id/favBtn" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:background="?attr/dBtn" android:padding="12dp" android:scaleType="fitCenter" android:src="@drawable/w_ic_star" android:tint="?attr/cIcon" android:layout_marginStart="3dp"/>
     </LinearLayout>
 
     <LinearLayout android:layout_width="0dp" android:layout_height="0dp" android:orientation="vertical" android:visibility="gone">

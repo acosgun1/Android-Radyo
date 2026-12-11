@@ -39,19 +39,6 @@ public class Station {
         return "";
     }
 
-    public String icon() {
-        switch (category()) {
-            case "Pop": return "🎵";
-            case "Rock": return "🎸";
-            case "Türkü": return "🪕";
-            case "Slow": return "🎧";
-        }
-        String t = (tags + " " + name).toLowerCase(TR);
-        if (has(t, "haber", "news", "talk", "spor", "sport")) return "🎙️";
-        if (has(t, "dini", "religio", "islam", "kuran")) return "🕌";
-        return "📻";
-    }
-
     /** "Rock, Alternatif" bicimi */
     public String tagText() {
         StringBuilder sb = new StringBuilder();

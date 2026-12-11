@@ -93,79 +93,137 @@
         <item name="c_disc2">#0B0D12</item>
         <item name="c_btn_off">#2B303D</item>
         <item name="c_track_off">#151820</item>
+        <item name="tText">@style/WText</item>
+        <item name="tBtn">@style/WBtn</item>
+        <item name="tSec">@style/WSec</item>
+        <item name="tLcd">@style/WLcd</item>
+        <item name="tScr">@style/WText</item>
+        <item name="tScrBox">@style/WLcd</item>
+        <item name="dWindow">@drawable/w_window</item>
+        <item name="dBtn">@drawable/w_btn</item>
+        <item name="dLcd">@drawable/w_lcd</item>
+        <item name="dScreen">@drawable/w_lcd</item>
+        <item name="dRow">@drawable/w_row</item>
+        <item name="dRowAlt">@drawable/w_row</item>
+        <item name="dNav">@drawable/w_nav_bg</item>
+        <item name="dRail">@drawable/w_rail_bg</item>
+        <item name="dCheck">@drawable/w_check</item>
+        <item name="cLcdText">#FF2DFF3A</item>
+        <item name="cLcdDim">#FF17802A</item>
+        <item name="cRowSelText">#FFFFFFFF</item>
+        <item name="cFav">#FFFFD02D</item>
+        <item name="cFavOff">#FF5D667C</item>
+        <item name="cBtnText">#FFE8ECF5</item>
+        <item name="cBtnOn">#FF2DFF3A</item>
+        <item name="cIcon">#FFE8ECF5</item>
+        <item name="cDanger">#FFFF6B5B</item>
+        <item name="cShadow">#FF1FB02A</item>
+        <item name="cScreenText">#FF2DFF3A</item>
+        <item name="cTbText">#FFE8ECF5</item>
+        <item name="cTbBg">#FF2B303D</item>
+        <item name="cTbS1">#FF3A4153</item>
+        <item name="cTbS2">#FF6B7590</item>
+        <item name="cSpecA">#FFFF3B2D</item>
+        <item name="cSpecB">#FFFFD02D</item>
+        <item name="cSpecC">#FF2DFF3A</item>
+        <item name="rowH">32dp</item>
+        <item name="tbKind">0</item>
+        <item name="specSmooth">false</item>
+        <item name="monoFont">true</item>
+        <item name="lightBars">false</item>
+        <item name="rowNumFmt">%d.</item>
+        <item name="ts16">16sp</item>
+        <item name="ts17">17sp</item>
+        <item name="ts18">18sp</item>
+        <item name="ts19">19sp</item>
+        <item name="ts20">20sp</item>
+        <item name="ts21">21sp</item>
+        <item name="ts22">22sp</item>
     </style>
-    <style name="TopBar">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">?attr/c_bar</item>
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:orientation">horizontal</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:paddingTop">12dp</item>
-        <item name="android:paddingBottom">12dp</item>
-    </style>
-    <style name="TopTitle">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:textColor">?attr/c_text</item>
-        <item name="android:textSize">17sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-    <style name="Badge">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textSize">11sp</item>
-        <item name="android:paddingStart">10dp</item>
-        <item name="android:paddingEnd">10dp</item>
-        <item name="android:paddingTop">3dp</item>
-        <item name="android:paddingBottom">3dp</item>
-    </style>
-    <style name="Divider">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">1dp</item>
-        <item name="android:background">?attr/c_line</item>
-    </style>
-    <style name="SectionTitle">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:paddingStart">4dp</item>
-        <item name="android:textColor">?attr/c_o2</item>
-        <item name="android:textSize">11sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textAllCaps">true</item>
-        <item name="android:letterSpacing">0.055</item>
-    </style>
-    <style name="SettingName">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">?attr/c_text</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-    </style>
-    <style name="SettingDesc">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">2dp</item>
-        <item name="android:textColor">?attr/c_t88</item>
-        <item name="android:textSize">11sp</item>
-    </style>
-    <style name="Pill">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:gravity">center</item>
-        <item name="android:padding">7dp</item>
-        <item name="android:textSize">11sp</item>
-    </style>
-    <style name="Switch">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:thumb">@drawable/switch_thumb</item>
-        <item name="track">@drawable/switch_track</item>
-        <item name="switchMinWidth">42dp</item>
-        <item name="android:minHeight">0dp</item>
+    <style name="Theme.Radyo.XP" parent="Theme.Radyo.Winamp">
+        <item name="c_accent">#FF316AC5</item>
+        <item name="c_orange">#FF316AC5</item>
+        <item name="c_white">#FFFFFFFF</item>
+        <item name="c_bg">#FFECE9D8</item>
+        <item name="c_bar">#FF0A4BC0</item>
+        <item name="c_card">#FFFFFFFF</item>
+        <item name="c_line">#FFE3E1D6</item>
+        <item name="c_line2">#FFD4D0C8</item>
+        <item name="c_box">#FFF5F4EA</item>
+        <item name="c_stroke">#FF7F9DB9</item>
+        <item name="c_stroke2">#FFACA899</item>
+        <item name="c_stroke3">#FF716F64</item>
+        <item name="c_text">#FF000000</item>
+        <item name="c_t9e">#FF333333</item>
+        <item name="c_t88">#FF555555</item>
+        <item name="c_tb0">#FF1B2F63</item>
+        <item name="c_taa">#FF444444</item>
+        <item name="c_tbb">#FF333333</item>
+        <item name="c_tcc">#FF222222</item>
+        <item name="c_t77">#FF666666</item>
+        <item name="c_hint">#FF808080</item>
+        <item name="c_star_off">#FFA0A0A0</item>
+        <item name="c_o2">#FF316AC5</item>
+        <item name="c_o3">#FF5E8FE0</item>
+        <item name="c_purple">#FFF5B900</item>
+        <item name="c_purple_text">#FF7A5A00</item>
+        <item name="c_green">#FF2E8B2E</item>
+        <item name="c_amber">#FFF5B900</item>
+        <item name="c_star">#FFF5B900</item>
+        <item name="c_rds_bg">#FFEAF1FF</item>
+        <item name="c_rds_stroke">#FF7F9DB9</item>
+        <item name="c_info_bg">#FFF5F4EA</item>
+        <item name="c_fav_border">#FF7F9DB9</item>
+        <item name="c_disc1">#FFD6DFF7</item>
+        <item name="c_disc2">#FFECE9D8</item>
+        <item name="c_btn_off">#FFD6DFF7</item>
+        <item name="c_track_off">#FFD4D0C8</item>
+        <item name="tText">@style/XText</item>
+        <item name="tBtn">@style/XBtn</item>
+        <item name="tSec">@style/XSec</item>
+        <item name="tLcd">@style/XLcd</item>
+        <item name="tScr">@style/XScr</item>
+        <item name="tScrBox">@style/XScrBox</item>
+        <item name="dWindow">@drawable/x_window</item>
+        <item name="dBtn">@drawable/x_btn</item>
+        <item name="dLcd">@drawable/x_lcd</item>
+        <item name="dScreen">@drawable/x_screen</item>
+        <item name="dRow">@drawable/x_row</item>
+        <item name="dRowAlt">@drawable/x_row_alt</item>
+        <item name="dNav">@drawable/x_nav_bg</item>
+        <item name="dRail">@drawable/x_rail_bg</item>
+        <item name="dCheck">@drawable/x_check</item>
+        <item name="cLcdText">#FF000000</item>
+        <item name="cLcdDim">#FF808080</item>
+        <item name="cRowSelText">#FFFFFFFF</item>
+        <item name="cFav">#FFF5B900</item>
+        <item name="cFavOff">#FFB0B0B0</item>
+        <item name="cBtnText">#FF1B2F63</item>
+        <item name="cBtnOn">#FF000000</item>
+        <item name="cIcon">#FF1B2F63</item>
+        <item name="cDanger">#FFC00000</item>
+        <item name="cShadow">#00000000</item>
+        <item name="cScreenText">#FFCFE3FF</item>
+        <item name="cTbText">#FFFFFFFF</item>
+        <item name="cTbBg">#00000000</item>
+        <item name="cTbS1">#FF0A4BC0</item>
+        <item name="cTbS2">#FF3C8CF4</item>
+        <item name="cSpecA">#FF9CCBFF</item>
+        <item name="cSpecB">#FF3D7BE8</item>
+        <item name="cSpecC">#FF0A3FBF</item>
+        <item name="rowH">28dp</item>
+        <item name="tbKind">1</item>
+        <item name="specSmooth">true</item>
+        <item name="monoFont">false</item>
+        <item name="lightBars">false</item>
+        <item name="rowNumFmt">%d</item>
+        <item name="ts16">11sp</item>
+        <item name="ts17">12sp</item>
+        <item name="ts18">12sp</item>
+        <item name="ts19">13sp</item>
+        <item name="ts20">13sp</item>
+        <item name="ts21">14sp</item>
+        <item name="ts22">14sp</item>
     </style>
     <style name="WText">
         <item name="android:fontFamily">@font/vt323</item>
@@ -194,5 +252,39 @@
         <item name="android:textSize">19sp</item>
         <item name="android:shadowColor">#FF1FB02A</item>
         <item name="android:shadowRadius">4</item>
+    </style>
+    <style name="XText">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">?attr/cLcdText</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="XBtn" parent="XText">
+        <item name="android:background">?attr/dBtn</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">?attr/cBtnText</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="XSec" parent="XText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#FF0A246A</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:layout_marginStart">2dp</item>
+    </style>
+    <style name="XLcd" parent="XText">
+        <item name="android:background">?attr/dLcd</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+    <style name="XScr" parent="XText">
+        <item name="android:textColor">?attr/cScreenText</item>
+    </style>
+    <style name="XScrBox" parent="XScr">
+        <item name="android:background">?attr/dScreen</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 </resources>

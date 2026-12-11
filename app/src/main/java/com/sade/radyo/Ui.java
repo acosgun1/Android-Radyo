@@ -36,8 +36,42 @@ final class Ui {
         return attr != 0 && ctx.getTheme().resolveAttribute(attr, tv, true) && tv.data != 0;
     }
 
+    private static boolean resolve(Context ctx, String name, android.util.TypedValue tv) {
+        int attr = ctx.getResources().getIdentifier(name, "attr", ctx.getPackageName());
+        return attr != 0 && ctx.getTheme().resolveAttribute(attr, tv, true);
+    }
+
+    /** Tema renk ozelligi (cLcdText gibi). */
+    static int a(Context ctx, String name) {
+        android.util.TypedValue tv = new android.util.TypedValue();
+        return resolve(ctx, name, tv) ? tv.data : 0xFFFF00FF;
+    }
+
+    /** Tema kaynak ozelligi (dBtn gibi) -> drawable kaynak kimligi. */
+    static int res(Context ctx, String name) {
+        android.util.TypedValue tv = new android.util.TypedValue();
+        return resolve(ctx, name, tv) ? tv.resourceId : 0;
+    }
+
+    static boolean flag(Context ctx, String name) {
+        android.util.TypedValue tv = new android.util.TypedValue();
+        return resolve(ctx, name, tv) && tv.data != 0;
+    }
+
+    static int num(Context ctx, String name) {
+        android.util.TypedValue tv = new android.util.TypedValue();
+        return resolve(ctx, name, tv) ? tv.data : 0;
+    }
+
+    static String str(Context ctx, String name, String def) {
+        android.util.TypedValue tv = new android.util.TypedValue();
+        if (resolve(ctx, name, tv) && tv.string != null) return tv.string.toString();
+        return def;
+    }
+
+    /** Temanin ana yazi tipi: Winamp'ta VT323, digerlerinde sistem. */
     static android.graphics.Typeface tf(Context ctx, boolean bold) {
-        if (win(ctx)) return Winamp.mono(ctx, bold);
+        if (flag(ctx, "monoFont")) return Winamp.mono(ctx, bold);
         return bold ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT;
     }
 

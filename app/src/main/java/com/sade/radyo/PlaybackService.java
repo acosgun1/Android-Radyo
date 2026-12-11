@@ -278,8 +278,8 @@ public class PlaybackService extends MediaLibraryService {
                 @NonNull String parentId, int page, int pageSize, @Nullable LibraryParams params) {
             ImmutableList.Builder<MediaItem> b = ImmutableList.builder();
             if (ROOT_ID.equals(parentId)) {
-                b.add(folder(FAVS_ID, "⭐ Favoriler"));
-                b.add(folder(ALL_ID, "📻 Kanallar"));
+                b.add(folder(FAVS_ID, "Favoriler"));
+                b.add(folder(ALL_ID, "Kanallar"));
             } else if (FAVS_ID.equals(parentId)) {
                 for (Station st : new Favorites(PlaybackService.this).all()) b.add(toItem(st));
             } else if (ALL_ID.equals(parentId)) {
@@ -301,8 +301,8 @@ public class PlaybackService extends MediaLibraryService {
                 @NonNull MediaLibrarySession s, @NonNull MediaSession.ControllerInfo browser,
                 @NonNull String mediaId) {
             if (ROOT_ID.equals(mediaId)) return Futures.immediateFuture(LibraryResult.ofItem(folder(ROOT_ID, "Sade Radyo"), null));
-            if (FAVS_ID.equals(mediaId)) return Futures.immediateFuture(LibraryResult.ofItem(folder(FAVS_ID, "⭐ Favoriler"), null));
-            if (ALL_ID.equals(mediaId)) return Futures.immediateFuture(LibraryResult.ofItem(folder(ALL_ID, "📻 Kanallar"), null));
+            if (FAVS_ID.equals(mediaId)) return Futures.immediateFuture(LibraryResult.ofItem(folder(FAVS_ID, "Favoriler"), null));
+            if (ALL_ID.equals(mediaId)) return Futures.immediateFuture(LibraryResult.ofItem(folder(ALL_ID, "Kanallar"), null));
             Station st = findStation(mediaId);
             if (st == null) return Futures.immediateFuture(LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE));
             return Futures.immediateFuture(LibraryResult.ofItem(toItem(st), null));

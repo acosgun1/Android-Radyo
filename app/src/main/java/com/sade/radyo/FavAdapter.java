@@ -51,7 +51,7 @@ public class FavAdapter extends RecyclerView.Adapter<FavAdapter.Holder> {
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new Holder(LayoutInflater.from(parent.getContext()).inflate(Ui.win(parent.getContext()) ? R.layout.w_item_fav : R.layout.item_fav, parent, false));
+        return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.w_item_fav, parent, false));
     }
 
     @Override
@@ -59,25 +59,14 @@ public class FavAdapter extends RecyclerView.Adapter<FavAdapter.Holder> {
         Station s = items.get(position);
         Context c = h.itemView.getContext();
         boolean playing = s.id.equals(playingId);
-        if (Ui.win(c)) {
-            h.itemView.setActivated(playing);
-            if (h.num != null) h.num.setText((position + 1) + ".");
-            h.name.setText(s.name);
-            h.name.setTextColor(playing ? 0xFFFFFFFF : Winamp.GREEN);
-            h.tag.setText(playing ? "\u25BA" : s.cc.toUpperCase(java.util.Locale.ROOT));
-            h.tag.setTextColor(playing ? 0xFFFFFFFF : Winamp.GREEN);
-            h.itemView.setOnClickListener(v -> listener.onPlay(s, new ArrayList<>(items)));
-            h.remove.setOnClickListener(v -> listener.onRemove(s));
-            return;
-        }
-        GradientDrawable inner = Ui.innerCard(c, playing ? (Ui.win(c) ? 0xFF0A246A : 0x26BB86FC) : Ui.c(c, R.color.card), Ui.win(c) && playing ? 0xFF0A246A : Ui.c(c, R.color.card), Ui.c(c, R.color.fav_border));
-        h.itemView.setBackground(Ui.leftBorderCard(c, playing ? Ui.c(c, R.color.green) : Ui.c(c, R.color.purple), inner, 12));
-        h.icon.setText(s.icon());
-        h.iconBox.setBackground(Ui.box(c, 0x26BB86FC, 10, 0, 0));
-        Ui.loadLogo(h.logo, s, ok -> h.icon.setVisibility(ok ? View.GONE : View.VISIBLE));
+        h.itemView.setBackgroundResource(Ui.res(c, position % 2 == 1 ? "dRowAlt" : "dRow"));
+        h.itemView.setActivated(playing);
+        if (h.num != null) h.num.setText(String.format(java.util.Locale.ROOT, Ui.str(c, "rowNumFmt", "%d."), position + 1));
         h.name.setText(s.name);
-        h.tag.setText(playing ? "● Şu An Çalıyor • " + s.tagText() : s.tagText());
-        h.tag.setTextColor(playing ? Ui.c(c, R.color.green) : Ui.c(c, R.color.t9e));
+        h.name.setTextColor(playing ? Ui.a(c, "cRowSelText") : Ui.a(c, "cLcdText"));
+        h.tag.setText(playing ? "\u25BA" : s.cc.toUpperCase(java.util.Locale.ROOT));
+        h.tag.setTextColor(playing ? Ui.a(c, "cRowSelText") : Ui.a(c, "cLcdText"));
+        h.remove.setTextColor(Ui.a(c, "cFav"));
         h.itemView.setOnClickListener(v -> listener.onPlay(s, new ArrayList<>(items)));
         h.remove.setOnClickListener(v -> listener.onRemove(s));
     }

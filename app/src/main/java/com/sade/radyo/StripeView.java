@@ -16,9 +16,9 @@ public class StripeView extends View {
     @Override
     protected void onDraw(Canvas cv) {
         float w = Ui.dp(getContext(), 2);
-        p.setColor(0xFF3A4153);
+        p.setColor(Ui.a(getContext(), "cTbS1"));
         cv.drawRect(0, 0, getWidth(), getHeight(), p);
-        p.setColor(0xFF6B7590);
+        p.setColor(Ui.a(getContext(), "cTbS2"));
         boolean on = true;
         for (float x = 0; x < getWidth(); x += w, on = !on) {
             if (on) cv.drawRect(x, 0, Math.min(x + w, getWidth()), getHeight(), p);

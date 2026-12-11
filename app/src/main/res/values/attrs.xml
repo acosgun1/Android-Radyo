@@ -37,6 +37,52 @@
     <attr name="c_disc2" format="color|reference" />
     <attr name="c_btn_off" format="color|reference" />
     <attr name="c_track_off" format="color|reference" />
+    <attr name="tText" format="reference" />
+    <attr name="tBtn" format="reference" />
+    <attr name="tSec" format="reference" />
+    <attr name="tLcd" format="reference" />
+    <attr name="tScr" format="reference" />
+    <attr name="tScrBox" format="reference" />
+    <attr name="dWindow" format="reference" />
+    <attr name="dBtn" format="reference" />
+    <attr name="dLcd" format="reference" />
+    <attr name="dScreen" format="reference" />
+    <attr name="dRow" format="reference" />
+    <attr name="dRowAlt" format="reference" />
+    <attr name="dNav" format="reference" />
+    <attr name="dRail" format="reference" />
+    <attr name="dCheck" format="reference" />
+    <attr name="cLcdText" format="color" />
+    <attr name="cLcdDim" format="color" />
+    <attr name="cRowSelText" format="color" />
+    <attr name="cFav" format="color" />
+    <attr name="cFavOff" format="color" />
+    <attr name="cBtnText" format="color" />
+    <attr name="cBtnOn" format="color" />
+    <attr name="cIcon" format="color" />
+    <attr name="cDanger" format="color" />
+    <attr name="cShadow" format="color" />
+    <attr name="cScreenText" format="color" />
+    <attr name="cTbText" format="color" />
+    <attr name="cTbBg" format="color" />
+    <attr name="cTbS1" format="color" />
+    <attr name="cTbS2" format="color" />
+    <attr name="cSpecA" format="color" />
+    <attr name="cSpecB" format="color" />
+    <attr name="cSpecC" format="color" />
+    <attr name="rowH" format="dimension" />
+    <attr name="ts16" format="dimension" />
+    <attr name="ts17" format="dimension" />
+    <attr name="ts18" format="dimension" />
+    <attr name="ts19" format="dimension" />
+    <attr name="ts20" format="dimension" />
+    <attr name="ts21" format="dimension" />
+    <attr name="ts22" format="dimension" />
+    <attr name="tbKind" format="integer" />
+    <attr name="specSmooth" format="boolean" />
+    <attr name="monoFont" format="boolean" />
+    <attr name="lightBars" format="boolean" />
+    <attr name="rowNumFmt" format="string" />
     <attr name="isWinamp" format="boolean" />
     <attr name="rad12" format="dimension" />
     <attr name="rad14" format="dimension" />
