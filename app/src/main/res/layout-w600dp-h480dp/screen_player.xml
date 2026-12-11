@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <LinearLayout style="@style/TopBar">
+    <LinearLayout style="@style/TopBar" android:tag="topbar">
         <TextView style="@style/TopTitle" android:text="🎛️ Oynatılıyor" />
         <TextView
             android:id="@+id/liveStatus"

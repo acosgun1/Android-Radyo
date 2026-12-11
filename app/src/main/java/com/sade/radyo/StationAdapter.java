@@ -64,8 +64,10 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
         boolean playing = s.id.equals(currentId);
         boolean fav = favorites.contains(s);
 
+        boolean win = Ui.win(c);
         h.card.setBackground(playing
-                ? Ui.hGradient(c, 0x2EFF5722, Ui.c(c, R.color.card), 12, 1, 0xFFFF5722)
+                ? (win ? Ui.box(c, 0xFF0A246A, 0, 1, 0xFF0A246A)
+                : Ui.hGradient(c, 0x2EFF5722, Ui.c(c, R.color.card), 12, 1, 0xFFFF5722))
                 : Ui.box(c, Ui.c(c, R.color.card), 12, 1, Ui.c(c, R.color.line)));
         h.iconBox.setBackground(Ui.box(c, playing ? 0x38FF5722 : Ui.c(c, R.color.box), 10, 0, 0));
         h.icon.setText(playing ? "📊" : s.icon());
@@ -73,7 +75,7 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
 
         h.name.setText(s.name);
         h.name.setTextColor(playing ? Ui.c(c, R.color.o3) : Ui.c(c, R.color.text));
-        h.name.setTypeface(playing ? Typeface.DEFAULT_BOLD : Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        h.name.setTypeface(win ? Winamp.mono(playing) : playing ? Typeface.DEFAULT_BOLD : Typeface.create("sans-serif-medium", Typeface.NORMAL));
 
         String t = showCountry && !s.cc.isEmpty() ? Countries.flag(s.cc) + " " + s.tagText() : s.tagText();
         h.tag.setText(playing ? "● Canlı • " + t : t);
@@ -82,6 +84,7 @@ public class StationAdapter extends RecyclerView.Adapter<StationAdapter.Holder> 
         h.star.setText(fav ? "★" : "☆");
         h.star.setTextColor(fav ? Ui.c(c, R.color.star) : Ui.c(c, R.color.star_off));
 
+        if (win) { Winamp.skin(h.itemView); if (playing) h.name.setTextColor(0xFFFFFFFF); }
         h.card.setOnClickListener(v -> listener.onStationClick(s));
         h.star.setOnClickListener(v -> listener.onFavoriteClick(s));
     }

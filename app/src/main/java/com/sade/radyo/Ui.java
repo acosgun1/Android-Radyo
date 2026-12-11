@@ -30,6 +30,17 @@ final class Ui {
         return androidx.core.content.ContextCompat.getColor(ctx, res);
     }
 
+    static boolean win(Context ctx) {
+        android.util.TypedValue tv = new android.util.TypedValue();
+        int attr = ctx.getResources().getIdentifier("isWinamp", "attr", ctx.getPackageName());
+        return attr != 0 && ctx.getTheme().resolveAttribute(attr, tv, true) && tv.data != 0;
+    }
+
+    static android.graphics.Typeface tf(Context ctx, boolean bold) {
+        if (win(ctx)) return Winamp.mono(bold);
+        return bold ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT;
+    }
+
     static int dp(Context c, float v) {
         return Math.round(v * c.getResources().getDisplayMetrics().density);
     }
@@ -37,7 +48,7 @@ final class Ui {
     static GradientDrawable box(Context c, int fill, float radius, float stroke, int strokeColor) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
-        g.setCornerRadius(dp(c, radius));
+        g.setCornerRadius(win(c) ? 0 : dp(c, radius));
         if (stroke > 0) g.setStroke(dp(c, stroke), strokeColor);
         return g;
     }
@@ -45,7 +56,7 @@ final class Ui {
     /** CSS linear-gradient(90deg, from, to) */
     static GradientDrawable hGradient(Context c, int from, int to, float radius, float stroke, int strokeColor) {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{from, to});
-        g.setCornerRadius(dp(c, radius));
+        g.setCornerRadius(win(c) ? 0 : dp(c, radius));
         if (stroke > 0) g.setStroke(dp(c, stroke), strokeColor);
         return g;
     }
@@ -62,7 +73,7 @@ final class Ui {
     }
 
     static GradientDrawable innerCard(Context c, int from, int to, int border) {
-        float r = dp(c, 11), rl = dp(c, 8);
+        float r = win(c) ? 0 : dp(c, 11), rl = win(c) ? 0 : dp(c, 8);
         GradientDrawable g = from == to
                 ? new GradientDrawable()
                 : new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{from, to});

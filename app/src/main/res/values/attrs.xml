@@ -37,4 +37,8 @@
     <attr name="c_disc2" format="color|reference" />
     <attr name="c_btn_off" format="color|reference" />
     <attr name="c_track_off" format="color|reference" />
+    <attr name="isWinamp" format="boolean" />
+    <attr name="rad12" format="dimension" />
+    <attr name="rad14" format="dimension" />
+    <attr name="rad16" format="dimension" />
 </resources>

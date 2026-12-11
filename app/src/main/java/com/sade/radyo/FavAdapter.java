@@ -59,7 +59,7 @@ public class FavAdapter extends RecyclerView.Adapter<FavAdapter.Holder> {
         Station s = items.get(position);
         Context c = h.itemView.getContext();
         boolean playing = s.id.equals(playingId);
-        GradientDrawable inner = Ui.innerCard(c, playing ? 0x26BB86FC : Ui.c(c, R.color.card), Ui.c(c, R.color.card), Ui.c(c, R.color.fav_border));
+        GradientDrawable inner = Ui.innerCard(c, playing ? (Ui.win(c) ? 0xFF0A246A : 0x26BB86FC) : Ui.c(c, R.color.card), Ui.win(c) && playing ? 0xFF0A246A : Ui.c(c, R.color.card), Ui.c(c, R.color.fav_border));
         h.itemView.setBackground(Ui.leftBorderCard(c, playing ? Ui.c(c, R.color.green) : Ui.c(c, R.color.purple), inner, 12));
         h.icon.setText(s.icon());
         h.iconBox.setBackground(Ui.box(c, 0x26BB86FC, 10, 0, 0));
@@ -67,6 +67,7 @@ public class FavAdapter extends RecyclerView.Adapter<FavAdapter.Holder> {
         h.name.setText(s.name);
         h.tag.setText(playing ? "● Şu An Çalıyor • " + s.tagText() : s.tagText());
         h.tag.setTextColor(playing ? Ui.c(c, R.color.green) : Ui.c(c, R.color.t9e));
+        if (Ui.win(c)) Winamp.skin(h.itemView);
         h.itemView.setOnClickListener(v -> listener.onPlay(s, new ArrayList<>(items)));
         h.remove.setOnClickListener(v -> listener.onRemove(s));
     }

@@ -9,6 +9,10 @@
         <item name="android:statusBarColor">?attr/c_bar</item>
         <item name="android:navigationBarColor">?attr/c_bar</item>
         <item name="android:textColorPrimary">?attr/c_text</item>
+        <item name="isWinamp">false</item>
+        <item name="rad12">12dp</item>
+        <item name="rad14">14dp</item>
+        <item name="rad16">16dp</item>
         <item name="c_accent">@color/accent</item>
         <item name="c_orange">@color/orange</item>
         <item name="c_white">@color/white</item>
@@ -48,6 +52,10 @@
         <item name="c_track_off">@color/track_off</item>
     </style>
     <style name="Theme.Radyo.Winamp" parent="Theme.Radyo">
+        <item name="isWinamp">true</item>
+        <item name="rad12">0dp</item>
+        <item name="rad14">0dp</item>
+        <item name="rad16">0dp</item>
         <item name="c_accent">#2DFF3A</item>
         <item name="c_orange">#2DFF3A</item>
         <item name="c_white">#FFFFFF</item>
